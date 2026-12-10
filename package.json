@@ -1,0 +1,27 @@
+{
+  "name": "ketik-kilat-konsta",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "KetikKilat — Aplikasi Latihan Ketik Cepat dengan Konsta UI React (Zero-Lag, 140+ Tema .kktema)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/sync-static.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "konsta": "^5.6.0",
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

@@ -1,0 +1,218 @@
+@import 'tailwindcss';
+@import 'konsta/react/theme.css';
+
+:root {
+  --kk-bg: #05060a;
+  --kk-elev: #15171e;
+  --kk-surface: #22252f;
+  --kk-text: #f5f5f7;
+  --kk-sub: #8e8e93;
+  --kk-ok: #ffffff;
+  --kk-error: #ff453a;
+  --kk-caret: #0a84ff;
+  --kk-accent: #0a84ff;
+  --kk-on-accent: #ffffff;
+  --kk-border: rgba(255, 255, 255, 0.11);
+  --kk-font-ios: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  --kk-font-mono: 'SF Mono', 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Menlo, Consolas, ui-monospace, monospace;
+  --kk-font-serif: 'New York', 'Charter', 'Iowan Old Style', Georgia, serif;
+  --kk-type-font: var(--kk-font-mono);
+  --kk-type-size: 25px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--kk-font-ios);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Optional Low-End Power-Saver Mode (only when explicitly toggled on) */
+html[data-perf='ultra'] *,
+html[data-perf='ultra'] *::before,
+html[data-perf='ultra'] *::after {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Static GPU-contained macOS 26 / iOS 26 ambient mesh for authentic Liquid Glass refraction (0ms typing cost) */
+.kk-ambient-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  contain: strict;
+  background-color: var(--kk-bg);
+  background-image:
+    radial-gradient(62% 48% at 14% 8%, color-mix(in srgb, var(--kk-accent) 13%, transparent), transparent 72%),
+    radial-gradient(50% 42% at 88% 86%, color-mix(in srgb, var(--kk-accent) 8%, transparent), transparent 70%);
+}
+
+.kk-bg-wallpaper {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.kk-bg-pattern {
+  position: absolute;
+  inset: 0;
+}
+
+.kk-bg-pattern[data-pattern='grid'] {
+  background-image:
+    linear-gradient(to right, var(--kk-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--kk-border) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.kk-bg-pattern[data-pattern='dots'] {
+  background-image: radial-gradient(var(--kk-border) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+}
+
+.kk-bg-pattern[data-pattern='aurora'] {
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% 0%,
+    color-mix(in srgb, var(--kk-accent) 16%, transparent),
+    transparent 72%
+  );
+}
+
+.kk-bg-pattern[data-pattern='batik'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52'%3E%3Cg fill='none' stroke='rgba(142,142,147,0.11)' stroke-width='1'%3E%3Ccircle cx='26' cy='26' r='24'/%3E%3Ccircle cx='0' cy='0' r='24'/%3E%3Ccircle cx='52' cy='0' r='24'/%3E%3Ccircle cx='0' cy='52' r='24'/%3E%3Ccircle cx='52' cy='52' r='24'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 52px 52px;
+}
+
+/* Isolated Zero-Lag Typing Surface */
+.kk-typing-isolation {
+  contain: layout paint style;
+}
+
+.kk-viewport {
+  position: relative;
+  overflow: hidden;
+  height: calc(var(--kk-type-size) * 1.72 * 3);
+  user-select: none;
+  cursor: text;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 94%, transparent 100%);
+}
+
+.kk-track {
+  position: relative;
+  font-family: var(--kk-type-font);
+  font-size: var(--kk-type-size);
+  line-height: 1.72;
+  letter-spacing: -0.006em;
+  color: var(--kk-sub);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kk-word {
+  display: inline-block;
+  margin-right: 0.56em;
+  white-space: nowrap;
+}
+
+.kk-ch {
+  position: relative;
+}
+
+.kk-ch.ok {
+  color: var(--kk-ok);
+}
+
+.kk-ch.err {
+  color: var(--kk-error);
+  text-decoration: underline;
+  text-decoration-color: var(--kk-error);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Hardware-composited Caret */
+.kk-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.5px;
+  height: calc(var(--kk-type-size) * 1.24);
+  border-radius: 99px;
+  background-color: var(--kk-caret);
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.kk-caret.smooth {
+  transition: transform 65ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kk-caret.idle {
+  animation: kkBlink 1.05s steps(2, start) infinite;
+}
+
+.kk-caret.style-block {
+  width: 0.6em;
+  opacity: 0.28;
+  border-radius: 5px;
+}
+
+.kk-caret.style-underline {
+  width: 0.58em;
+  height: 2.5px;
+  margin-top: calc(var(--kk-type-size) * 1.18);
+}
+
+@keyframes kkBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.16;
+  }
+}
+
+.kk-hidden-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+
+/* Calm macOS focus recede while actively typing */
+.kk-recede {
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-typing='1'] .kk-recede {
+  opacity: 0.24;
+}
+html[data-typing='1'] .kk-recede:hover {
+  opacity: 1;
+}
+
+html.kk-kb-open .kk-hide-on-kb {
+  display: none !important;
+}

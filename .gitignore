@@ -1,0 +1,5 @@
+node_modules/
+dist/
+native-windows-rust/target/
+mobile-desktop-flutter/build/
+mobile-desktop-flutter/.dart_tool/
