@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f1117"/>
+      <stop offset="100%" stop-color="#1a1f2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+  <!-- Stylized keycap frame -->
+  <rect x="88" y="116" width="336" height="280" rx="44" fill="#171b26" stroke="#2d3548" stroke-width="6"/>
+  <rect x="108" y="132" width="296" height="224" rx="28" fill="#111520"/>
+  <!-- Lightning/Caret K emblem -->
+  <path d="M174 176 L174 312 M174 244 L254 176 M206 218 L264 312" stroke="#f8fafc" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Glowing Typing Caret + Speed Spark -->
+  <rect x="296" y="176" width="22" height="136" rx="11" fill="url(#accent)"/>
+  <circle cx="348" cy="296" r="14" fill="url(#accent)"/>
+</svg>

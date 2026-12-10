@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0e14">
+  <meta name="description" content="KetikCepat Pro — Studio latihan mengetik cepat mewah & berkelas, zero-lag, lazy loading, 124+ tema kustom, 110+ topik ketik & offline < 1 MB.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>KetikCepat Pro — Studio Mengetik Mewah & Berkelas</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('kc_boot_theme');
+        if (raw) {
+          var t = JSON.parse(raw);
+          var r = document.documentElement.style;
+          for (var k in t.vars) r.setProperty(k, t.vars[k]);
+          if (t.perf) document.documentElement.dataset.perf = t.perf;
+          var mc = document.querySelector('meta[name="theme-color"]');
+          if (mc && t.vars['--bg']) mc.setAttribute('content', t.vars['--bg']);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --bg-elev: #131722;
+      --surface: #181d2b;
+      --surface-hover: #21283b;
+      --text: #eef2ff;
+      --sub: #8896ab;
+      --accent: #f59e0b;
+      --accent-text: #0c0e14;
+      --ok: #34d399;
+      --error: #f43f5e;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --glass: color-mix(in srgb, var(--bg-elev) 80%, transparent);
+      --font-ui: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: color-mix(in srgb, var(--accent) 30%, transparent);
+      color: var(--text);
+    }
+
+    /* Architectural Luxury Ambient Layer (Zero-Lag GPU Static) */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      contain: strict;
+      background-image:
+        radial-gradient(ellipse 70% 48% at 14% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
+        radial-gradient(ellipse 58% 42% at 90% 82%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 65%),
+        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--text) 3%, transparent), transparent 70%);
+    }
+
+    .ambient::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--sub) 7%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--sub) 7%, transparent) 1px, transparent 1px);
+      background-size: 56px 56px;
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 18%, #000 15%, transparent 82%);
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 18%, #000 15%, transparent 82%);
+    }
+
+    html[data-perf="ultra"] .ambient::after,
+    html[data-perf="ultra"] .nav,
+    html[data-perf="ultra"] .studio-widget {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+    html[data-perf="ultra"] *,
+    html[data-perf="ultra"] *::before,
+    html[data-perf="ultra"] *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(14px, clamp(14px, 3vw, 34px), env(safe-area-inset-right))
+        max(48px, env(safe-area-inset-bottom))
+        max(14px, clamp(14px, 3vw, 34px), env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: clamp(28px, 4.4vw, 54px);
+    }
+
+    /* Sticky Executive Topbar */
+    .nav {
+      position: sticky;
+      top: max(10px, env(safe-area-inset-top));
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 9px 13px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--bg-elev) 82%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 14px 38px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 18%, var(--surface)), var(--bg));
+      border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border));
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.08;
+    }
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: -0.03em;
+    }
+    .brand-badge {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #ffffff));
+      color: var(--accent-text);
+    }
+    .brand-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--sub);
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 74%, transparent);
+      color: var(--text);
+      text-decoration: none;
+      font: inherit;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease, color 0.16s ease;
+    }
+    .nav-btn svg, .cta-lg svg, .mini-btn svg, .qpill svg {
+      flex-shrink: 0;
+    }
+    .nav-btn:hover {
+      background: var(--surface-hover);
+      border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 82%, #ffffff));
+      color: var(--accent-text);
+      border-color: transparent;
+      font-weight: 800;
+      padding: 0 16px;
+      box-shadow:
+        0 8px 24px color-mix(in srgb, var(--accent) 28%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .nav-btn.primary:hover {
+      color: var(--accent-text);
+      filter: brightness(1.07);
+    }
+
+    /* Hero Editorial Grid */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.03fr) minmax(0, 0.97fr);
+      gap: clamp(22px, 3.8vw, 44px);
+      align-items: center;
+      padding-top: 2px;
+    }
+    .hero > * { min-width: 0; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.25rem, 4.9vw, 3.7rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+    .hero h1 .lux-span {
+      background: linear-gradient(125deg, var(--accent) 15%, color-mix(in srgb, var(--accent) 45%, #ffffff) 60%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-lead {
+      margin: 0 0 24px;
+      font-size: clamp(0.96rem, 1.3vw, 1.06rem);
+      line-height: 1.72;
+      color: var(--sub);
+      max-width: 54ch;
+    }
+    .hero-lead strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .cta-lg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 21px;
+      border-radius: 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cta-lg:active { transform: scale(0.98); }
+    .cta-lg.primary {
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 80%, #ffffff));
+      color: var(--accent-text);
+      font-weight: 800;
+      box-shadow:
+        0 14px 34px color-mix(in srgb, var(--accent) 30%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .cta-lg.primary:hover {
+      filter: brightness(1.07);
+      transform: translateY(-2px);
+    }
+    .cta-lg.secondary {
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .cta-lg.secondary:hover {
+      border-color: color-mix(in srgb, var(--accent) 54%, var(--border));
+      background: var(--surface);
+      transform: translateY(-2px);
+    }
+
+    /* Quick Timer Preset Strip */
+    .quick-launch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quick-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--sub);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-right: 2px;
+    }
+    .qpill {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 75%, transparent);
+      border: 1px solid var(--border);
+      transition: border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+    }
+    .qpill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Flagship Interactive Studio Console */
+    .studio-widget {
+      position: relative;
+      background: linear-gradient(165deg, color-mix(in srgb, var(--bg-elev) 96%, transparent), color-mix(in srgb, var(--bg) 92%, transparent));
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.52),
+        0 0 0 1px rgba(255, 255, 255, 0.03),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .studio-widget::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 24px;
+      padding: 1px;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 42%, transparent), transparent 45%, color-mix(in srgb, var(--accent) 18%, transparent));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .widget-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .widget-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+    .widget-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .mini-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .mini-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    }
+
+    /* Warmup Topic Filter Pills inside Console */
+    .mini-cats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-cat-list {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .cat-pill {
+      border: 1px solid transparent;
+      background: color-mix(in srgb, var(--surface) 60%, transparent);
+      color: var(--sub);
+      font: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.13s ease, background 0.13s ease, border-color 0.13s ease;
+    }
+    .cat-pill:hover { color: var(--text); background: var(--surface); }
+    .cat-pill.active {
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+      border-color: color-mix(in srgb, var(--accent) 36%, transparent);
+    }
+    .mini-progress-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--sub);
+    }
+
+    /* Mini Typing Arena */
+    .mini-arena {
+      position: relative;
+      font-family: var(--font-mono);
+      font-size: 1.03rem;
+      line-height: 1.78;
+      padding: 16px 17px 18px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      min-height: 122px;
+      cursor: text;
+      outline: none;
+      overflow: hidden;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    .mini-arena.focused {
+      border-color: var(--accent);
+      box-shadow:
+        inset 0 2px 10px rgba(0, 0, 0, 0.25),
+        0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+    .mini-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: width 0.08s linear;
+    }
+    #mini-text {
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+    .mini-arena .ch-ok { color: var(--ok); }
+    .mini-arena .ch-err {
+      color: var(--error);
+      background: color-mix(in srgb, var(--error) 17%, transparent);
+      border-radius: 3px;
+    }
+    .mini-arena .ch-cur {
+      border-left: 2.5px solid var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      animation: blink 1s steps(2, start) infinite;
+    }
+    .mini-arena .ch-rem { color: var(--sub); }
+    .mini-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      color: var(--sub);
+    }
+    .mini-hint strong { color: var(--ok); }
+    .mini-input {
+      position: fixed;
+      left: -9999px;
+      opacity: 0;
+      font-size: 16px;
+    }
+    @keyframes blink { 50% { border-left-color: transparent; } }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .mini-stat {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 13px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .mini-stat .v {
+      font-family: var(--font-mono);
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-stat .l {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: var(--sub);
+      margin-top: 3px;
+    }
+
+    /* Luxury Theme Switcher Strip */
+    .swatch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .swatch-bar span {
+      font-size: 0.72rem;
+      color: var(--sub);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .swatches {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .swatch-pill:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .swatch-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    }
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      box-shadow: 0 0 6px currentColor;
+    }
+
+    /* Executive Telemetry Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 16px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--bg-elev) 74%, transparent);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .kpi-item {
+      padding: 6px 12px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kpi-item:last-child { border-right: none; }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: clamp(1.2rem, 2.1vw, 1.55rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .kpi-val em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .kpi-lbl {
+      font-size: 0.78rem;
+      color: var(--sub);
+      font-weight: 500;
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .sec-kicker {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+      letter-spacing: -0.025em;
+    }
+    .sec-head-sub {
+      font-size: 0.85rem;
+      color: var(--sub);
+    }
+
+    /* Quick Topic Chips */
+    .topic-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .topic-chip {
+      text-decoration: none;
+      color: var(--text);
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease, color 0.14s ease;
+    }
+    .topic-chip:hover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Quick-Launch Bento Cards */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+      gap: 14px;
+    }
+    .mode-card {
+      min-width: 0;
+      position: relative;
+      text-decoration: none;
+      color: var(--text);
+      background: linear-gradient(170deg, color-mix(in srgb, var(--bg-elev) 90%, transparent), color-mix(in srgb, var(--surface) 65%, transparent));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .mode-card:hover {
+      transform: translateY(-3px);
+      background: var(--surface);
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .mode-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mode-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+    .mode-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    .mode-card h3 {
+      margin: 4px 0 0;
+      font-size: 1.03rem;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mode-arrow {
+      font-size: 0.85rem;
+      color: var(--sub);
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .mode-card:hover .mode-arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+    .mode-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--sub);
+      line-height: 1.56;
+    }
+
+    /* Interactive Feature Cards */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+      gap: 14px;
+    }
+    .feat-card {
+      min-width: 0;
+      background: color-mix(in srgb, var(--bg-elev) 82%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .feat-card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent) 44%, var(--border));
+    }
+    .feat-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .feat-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .feat-card h3 {
+      margin: 0;
+      font-size: 0.99rem;
+      letter-spacing: -0.01em;
+    }
+    .feat-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--sub);
+      line-height: 1.58;
+      flex: 1;
+    }
+    .feat-card code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    .feat-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .feat-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+    }
+    .feat-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    /* Executive Banner CTA */
+    .cta-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: clamp(20px, 3vw, 30px);
+      border-radius: 22px;
+      background: linear-gradient(125deg, color-mix(in srgb, var(--accent) 15%, var(--bg-elev)), var(--bg-elev) 60%, color-mix(in srgb, var(--surface) 90%, transparent));
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .cta-banner h3 {
+      margin: 0 0 6px;
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      letter-spacing: -0.02em;
+    }
+    .cta-banner p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--sub);
+      max-width: 58ch;
+    }
+
+    /* Footer */
+    .foot {
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--sub);
+    }
+    .foot-keys {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .foot a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .foot a:hover { text-decoration: underline; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 60;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .kpi-item:nth-child(2) { border-right: none; }
+    }
+    @media (max-width: 640px) {
+      .nav {
+        top: max(6px, env(safe-area-inset-top));
+        padding: 7px 10px;
+        gap: 8px;
+        border-radius: 15px;
+        flex-wrap: nowrap;
+      }
+      .brand { gap: 8px; flex-shrink: 0; }
+      .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
+      .brand-name { font-size: 0.96rem; }
+      .brand-badge { font-size: 0.56rem; padding: 2px 5px; }
+      .brand-sub { display: none; }
+      .nav-links {
+        gap: 5px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        min-width: 0;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-btn { height: 32px; padding: 0 8px; border-radius: 9px; font-size: 0.76rem; flex-shrink: 0; }
+      .nav-btn .lbl-hide { display: none; }
+      .nav-btn.primary { padding: 0 11px; }
+
+      .eyebrow { font-size: 0.68rem; padding: 5px 11px; margin-bottom: 12px; }
+      .hero h1 { font-size: clamp(1.95rem, 8.6vw, 2.45rem); margin-bottom: 12px; }
+      .hero-lead { font-size: 0.91rem; line-height: 1.62; margin-bottom: 18px; }
+
+      .hero-cta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .cta-lg { width: 100%; padding: 12px 12px; font-size: 0.82rem; border-radius: 12px; }
+      .cta-lg.primary { grid-column: 1 / -1; padding: 13px 16px; font-size: 0.9rem; }
+      .cta-lg.wide-xs { grid-column: 1 / -1; }
+
+      .quick-launch {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .quick-launch::-webkit-scrollbar,
+      .topic-chips::-webkit-scrollbar,
+      .swatches::-webkit-scrollbar { display: none; }
+      .quick-label { flex-shrink: 0; font-size: 0.68rem; }
+      .qpill { flex-shrink: 0; }
+
+      .studio-widget { padding: 14px; border-radius: 18px; gap: 11px; }
+      .widget-head { gap: 8px; }
+      .mini-btn { padding: 5px 8px; font-size: 0.7rem; }
+      .mini-arena { padding: 13px; min-height: 104px; font-size: 0.93rem; line-height: 1.7; border-radius: 13px; }
+      .mini-hint { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 0.69rem; }
+      .mini-stats { gap: 7px; }
+      .mini-stat { padding: 8px 9px; border-radius: 11px; }
+      .mini-stat .v { font-size: 1.02rem; }
+      .mini-stat .l { font-size: 0.59rem; }
+
+      .swatch-bar { flex-direction: column; align-items: stretch; gap: 7px; }
+      .swatches { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+
+      .topic-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+      }
+      .topic-chip { flex-shrink: 0; }
+
+      .kpi-strip { grid-template-columns: 1fr 1fr; gap: 8px; padding: 11px; border-radius: 15px; }
+      .kpi-item { padding: 4px 8px; }
+      .kpi-val { font-size: 1.1rem; }
+      .kpi-lbl { font-size: 0.71rem; }
+
+      .cta-banner { padding: 18px; border-radius: 18px; }
+      .toast {
+        left: 14px;
+        right: 14px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <!-- Sticky Executive Topbar -->
+    <header class="nav">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22">
+            <path d="M9 9v14M9 16l7-7M12 13.5l5 9.5" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <rect x="21" y="9" width="3" height="14" rx="1.5" fill="var(--accent)"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-top">
+            <span class="brand-name">KetikCepat</span>
+            <span class="brand-badge">PRO</span>
+          </span>
+          <span class="brand-sub">Studio Ketik Zero-Lag</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a class="nav-btn" href="./ketik.html?open=topics" title="110+ Topik Ketik">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span class="lbl-hide">110+ Topik</span>
+        </a>
+        <a class="nav-btn" href="./ketik.html?open=themes" title="124+ Tema Warna">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          <span class="lbl-hide">124+ Tema</span>
+        </a>
+        <a class="nav-btn" href="./ketik.html?open=stats" title="Statistik &amp; Riwayat">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span class="lbl-hide">Statistik</span>
+        </a>
+        <a class="nav-btn" href="./ketik.html?open=download" title="Download Offline &lt; 1 MB">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="lbl-hide">Offline &lt; 1 MB</span>
+        </a>
+        <a class="nav-btn primary" href="./ketik.html">Mulai →</a>
+      </nav>
+    </header>
+
+    <!-- Editorial Hero + Flagship Interactive Mini-Studio -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Zero-Lag O(1) Engine · Lazy Loading · Offline &lt; 1 MB</div>
+        <h1>Mengetik Cepat.<br><span class="lux-span">Mewah.</span> Berkelas.</h1>
+        <p class="hero-lead">
+          Studio latihan mengetik ultra-ringan yang dirancang untuk presisi dan kenyamanan visual.
+          Dilengkapi <strong>124+ tema eksklusif</strong>, <strong>110+ topik kurasi</strong> (lirik lagu Nusantara,
+          Indonesia, dunia, wisata, KRL, hingga IT), audio mekanikal Web Audio, serta siap offline penuh di Windows maupun HP.
+        </p>
+
+        <div class="hero-cta">
+          <a class="cta-lg primary" href="./ketik.html">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            Buka Studio Ketik
+          </a>
+          <a class="cta-lg secondary" href="./ketik.html?open=topics">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            110+ Topik
+          </a>
+          <a class="cta-lg secondary" href="./ketik.html?open=themes">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            124+ Tema
+          </a>
+          <a class="cta-lg secondary wide-xs" href="./ketik.html?open=download">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Offline &lt; 1 MB
+          </a>
+        </div>
+
+        <div class="quick-launch" aria-label="Pintasan durasi latihan">
+          <span class="quick-label">Mulai Cepat:</span>
+          <a class="qpill" href="./ketik.html?mode=time&amp;time=15&amp;dir=countdown">15d</a>
+          <a class="qpill" href="./ketik.html?mode=time&amp;time=30&amp;dir=countdown">30d</a>
+          <a class="qpill" href="./ketik.html?mode=time&amp;time=60&amp;dir=countdown">60d</a>
+          <a class="qpill" href="./ketik.html?mode=time&amp;dir=countup">Stopwatch</a>
+          <a class="qpill" href="./ketik.html?open=customtime">Waktu Custom</a>
+        </div>
+      </div>
+
+      <!-- Flagship Playable Mini-Console + Live Theme Switcher -->
+      <aside class="studio-widget" aria-label="Konsol pemanasan interaktif & pemilih tema cepat">
+        <div class="widget-head">
+          <span class="widget-title"><i class="live-dot"></i> Pemanasan Studio Live</span>
+          <div class="widget-actions">
+            <button type="button" class="mini-btn" id="mini-sound-btn" title="Pilih suara mekanikal saat mengetik">Suara: Mati</button>
+            <button type="button" class="mini-btn" id="mini-shuffle-btn">Acak</button>
+            <button type="button" class="mini-btn" id="mini-reset-btn">Ulangi</button>
+          </div>
+        </div>
+
+        <div class="mini-cats">
+          <div class="mini-cat-list" id="mini-cat-list" role="tablist" aria-label="Kategori pemanasan">
+            <button type="button" class="cat-pill active" data-cat="all">Semua</button>
+            <button type="button" class="cat-pill" data-cat="krl">KRL</button>
+            <button type="button" class="cat-pill" data-cat="wisata">Wisata</button>
+            <button type="button" class="cat-pill" data-cat="it">IT</button>
+            <button type="button" class="cat-pill" data-cat="lirik">Lirik</button>
+          </div>
+          <span class="mini-progress-label" id="mini-chars">0/0 kar</span>
+        </div>
+
+        <input type="text" id="mini-input" class="mini-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Uji ketik cepat">
+        <div class="mini-arena" id="mini-arena" tabindex="0">
+          <div class="mini-bar" id="mini-bar"></div>
+          <div id="mini-text"></div>
+          <div class="mini-hint" id="mini-hint">
+            <span>Klik kotak ini &amp; langsung ketik untuk pemanasan</span>
+            <span id="mini-hint-badge"></span>
+          </div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="v" id="mini-wpm">0 WPM</div>
+            <div class="l">KECEPATAN</div>
+          </div>
+          <div class="mini-stat">
+            <div class="v" id="mini-acc">100%</div>
+            <div class="l">AKURASI</div>
+          </div>
+          <div class="mini-stat">
+            <div class="v" id="home-best-wpm">—</div>
+            <div class="l">REKOR PB</div>
+          </div>
+        </div>
+
+        <div class="swatch-bar">
+          <span>Tema Instan:</span>
+          <div class="swatches" id="quick-swatches"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Executive Telemetry Strip -->
+    <section class="kpi-strip" aria-label="Ringkasan kapabilitas studio">
+      <div class="kpi-item">
+        <span class="kpi-val"><em>124+</em> Tema</span>
+        <span class="kpi-lbl">10 kategori warna + studio wallpaper</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-val"><em>110+</em> Topik</span>
+        <span class="kpi-lbl">Lirik, Nusantara, dunia, wisata, KRL &amp; IT</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-val"><em>O(1)</em> Zero-Lag</span>
+        <span class="kpi-lbl">Tanpa reflow saat mengetik cepat 120fps</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-val"><em>&lt; 1 MB</em> Offline</span>
+        <span class="kpi-lbl">PWA ringan &amp; portabel tanpa Edge</span>
+      </div>
+    </section>
+
+    <!-- 110+ Topic Categories Showcase -->
+    <section>
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Pustaka Kurasi</span>
+          <h2>Koleksi 110+ Topik Ketik Lengkap</h2>
+        </div>
+        <span class="sec-head-sub">Klik topik spesifik atau pilih kategori untuk langsung masuk ke arena ketik</span>
+      </div>
+
+      <!-- Instant Clickable Topic Chips -->
+      <div class="topic-chips">
+        <a class="topic-chip" href="./ketik.html?mode=topics&amp;topic=lirik-tanah-airku&amp;cat=Lirik%20%26%20Lagu">🎵 Lirik: Tanah Airku</a>
+        <a class="topic-chip" href="./ketik.html?mode=topics&amp;topic=lirik-bengawan-solo&amp;cat=Lirik%20%26%20Lagu">🎶 Lirik: Bengawan Solo</a>
+        <a class="topic-chip" href="./ketik.html?mode=topics&amp;topic=krl-manggarai&amp;cat=KRL%20%26%20Transportasi">🚆 KRL Stasiun Manggarai</a>
+        <a class="topic-chip" href="./ketik.html?mode=topics&amp;topic=krl-whoosh&amp;cat=KRL%20%26%20Transportasi">🚄 Kereta Cepat Whoosh</a>
+        <a class="topic-chip" href="./ketik.html?mode=topics&amp;topic=wis-raja-ampat&amp;cat=Wisata">🏝️ Wisata Raja Ampat</a>
+        <a class="topic-chip" href="./ketik.html?mode=topics&amp;topic=world-tokyo&amp;cat=Luar%20Negeri">🗼 Tokyo Tepat Waktu</a>
+        <a class="topic-chip" href="./ketik.html?mode=topics&amp;topic=it-lazy-loading&amp;cat=IT%20%26%20Teknologi">⚡ IT: Lazy Loading Web</a>
+        <a class="topic-chip" href="./ketik.html?mode=topics&amp;topic=id-kopi&amp;cat=Indonesia">☕ Kopi Nusantara</a>
+      </div>
+
+      <div class="mode-grid">
+        <a class="mode-card" href="./ketik.html?mode=topics&amp;cat=Lirik%20%26%20Lagu">
+          <div class="mode-top"><span class="mode-icon">🎵</span><span class="mode-tag">18 Pilihan</span></div>
+          <h3>Lirik &amp; Lagu Nusantara <span class="mode-arrow">→</span></h3>
+          <p>Tanah Airku, Bengawan Solo, Rayuan Pulau Kelapa, lagu daerah Nusantara, hingga bait lirik akustik orisinal.</p>
+        </a>
+        <a class="mode-card" href="./ketik.html?mode=topics&amp;cat=Indonesia">
+          <div class="mode-top"><span class="mode-icon">🇮🇩</span><span class="mode-tag">16 Pilihan</span></div>
+          <h3>Tentang Indonesia <span class="mode-arrow">→</span></h3>
+          <p>Kepulauan Nusantara, batik, kopi Gayo hingga Toraja, kuliner rendang, angklung, dan dinamika kota Indonesia.</p>
+        </a>
+        <a class="mode-card" href="./ketik.html?mode=topics&amp;cat=Luar%20Negeri">
+          <div class="mode-top"><span class="mode-icon">🌍</span><span class="mode-tag">16 Pilihan</span></div>
+          <h3>Luar Negeri &amp; Dunia <span class="mode-arrow">→</span></h3>
+          <p>Tokyo, Paris, Swiss, Seoul, London, Silicon Valley, Istanbul, Amsterdam, Kyoto, dan peradaban dunia.</p>
+        </a>
+        <a class="mode-card" href="./ketik.html?mode=topics&amp;cat=Wisata">
+          <div class="mode-top"><span class="mode-icon">🏝️</span><span class="mode-tag">16 Pilihan</span></div>
+          <h3>Wisata &amp; Perjalanan <span class="mode-arrow">→</span></h3>
+          <p>Raja Ampat, Ubud Bali, Gunung Bromo, Danau Toba, Labuan Bajo, Kawah Ijen, Borobudur, dan Jalan Braga.</p>
+        </a>
+        <a class="mode-card" href="./ketik.html?mode=topics&amp;cat=KRL%20%26%20Transportasi">
+          <div class="mode-top"><span class="mode-icon">🚆</span><span class="mode-tag">14 Pilihan</span></div>
+          <h3>KRL &amp; Transportasi <span class="mode-arrow">→</span></h3>
+          <p>KRL Commuter Line, Stasiun Manggarai, rute Bogor–Jakarta Kota, MRT, LRT, kereta cepat Whoosh, hingga Shinkansen.</p>
+        </a>
+        <a class="mode-card" href="./ketik.html?mode=topics&amp;cat=IT%20%26%20Teknologi">
+          <div class="mode-top"><span class="mode-icon">🖥️</span><span class="mode-tag">18 Pilihan</span></div>
+          <h3>IT, Coding &amp; Teknologi <span class="mode-arrow">→</span></h3>
+          <p>AI modern, lazy loading, zero-lag 120fps, cybersecurity, Linux, Docker, SQL, UI/UX, Git, PHP, dan Python.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Mode Quick Launch -->
+    <section>
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Fleksibilitas Penuh</span>
+          <h2>Pilih Mode Latihan</h2>
+        </div>
+        <span class="sec-head-sub">Klik kartu mana saja untuk langsung masuk dengan konfigurasi siap pakai</span>
+      </div>
+      <div class="mode-grid">
+        <a class="mode-card" href="./ketik.html?open=customtime">
+          <div class="mode-top"><span class="mode-icon">⏱️</span><span class="mode-tag">Mundur · Maju · Bebas</span></div>
+          <h3>Waktu Custom <span class="mode-arrow">→</span></h3>
+          <p>Hubungkan ke Topik 110+, Kode, atau Kata: pilih hitung mundur bebas (detik/menit), stopwatch maju, atau santai bebas.</p>
+        </a>
+        <a class="mode-card" href="./ketik.html?mode=words">
+          <div class="mode-top"><span class="mode-icon">📝</span><span class="mode-tag">10 · 50 · 200 · Custom</span></div>
+          <h3>Mode Jumlah Kata <span class="mode-arrow">→</span></h3>
+          <p>Selesaikan target jumlah kata preset atau angka bebas (5–1000 kata) dalam kosakata ID maupun EN.</p>
+        </a>
+        <a class="mode-card" href="./ketik.html?mode=code">
+          <div class="mode-top"><span class="mode-icon">💻</span><span class="mode-tag">JS · Python · PHP · SQL · Rust</span></div>
+          <h3>Mode Kode Program <span class="mode-arrow">→</span></h3>
+          <p>Latih kelincahan jari mengetik sintaks pemrograman, tanda kurung, indentasi, dan simbol operator.</p>
+        </a>
+        <a class="mode-card" href="./ketik.html?mode=quote">
+          <div class="mode-top"><span class="mode-icon">💬</span><span class="mode-tag">ID &amp; EN</span></div>
+          <h3>Mode Kutipan <span class="mode-arrow">→</span></h3>
+          <p>Ketik kalimat utuh bernuansa filosofi, teknologi, dan literasi dengan tanda baca serta ritme alami.</p>
+        </a>
+        <a class="mode-card" href="./ketik.html?mode=zen">
+          <div class="mode-top"><span class="mode-icon">🧘</span><span class="mode-tag">Tanpa Batas</span></div>
+          <h3>Mode Zen <span class="mode-arrow">→</span></h3>
+          <p>Fokus mengalir bebas tanpa penghitung mundur—simpan hasil dan statistik kapan saja Anda selesai.</p>
+        </a>
+        <a class="mode-card" href="./ketik.html?mode=custom">
+          <div class="mode-top"><span class="mode-icon">✍️</span><span class="mode-tag">Bebas Kustom</span></div>
+          <h3>Teks Kustom <span class="mode-arrow">→</span></h3>
+          <p>Tempel naskah, materi kuliah, artikel, atau paragraf Anda sendiri sebagai arena latihan pribadi.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Interactive Feature Showcase -->
+    <section>
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Arsitektur Studio</span>
+          <h2>Fitur Studio Interaktif</h2>
+        </div>
+        <span class="sec-head-sub">Semua fitur dapat dicoba langsung atau dibuka dengan satu klik</span>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="feat-head">
+            <span class="feat-badge">🎨</span>
+            <h3>124+ Tema &amp; Studio Background</h3>
+          </div>
+          <p>10 kategori tema siap pakai, pembuat skema warna kustom, serta unggah gambar/GIF wallpaper dengan kontrol blur &amp; dimming.</p>
+          <div class="feat-actions">
+            <a class="feat-link" href="./ketik.html?open=themes">Buka Studio Tema →</a>
+          </div>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-head">
+            <span class="feat-badge">🎧</span>
+            <h3>Suara Keyboard Mekanikal</h3>
+          </div>
+          <p>Sintesis Web Audio real-time (<em>Thocky Cream</em>, <em>Cherry Click</em>, <em>Typewriter</em>) tanpa memuat file MP3 eksternal.</p>
+          <div class="feat-actions">
+            <button type="button" class="feat-link" id="btn-test-thock">🔊 Tes Thocky</button>
+            <button type="button" class="feat-link" id="btn-test-clicky">🔔 Tes Clicky</button>
+            <a class="feat-link" href="./ketik.html?open=settings">Atur Profil →</a>
+          </div>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-head">
+            <span class="feat-badge">📊</span>
+            <h3>Heatmap Tombol &amp; Ghost Caret</h3>
+          </div>
+          <p>Pantau akurasi tiap tombol QWERTY, grafik WPM per detik, dan adu kecepatan langsung melawan Ghost Caret rekor terbaik.</p>
+          <div class="feat-actions">
+            <a class="feat-link" href="./ketik.html?open=stats">Lihat Statistik →</a>
+          </div>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-head">
+            <span class="feat-badge">📦</span>
+            <h3>Download &lt; 1 MB · Tanpa Edge</h3>
+          </div>
+          <p>Install PWA di Chrome/Brave/Safari HP atau unduh paket ringan <code>ketik.html</code> untuk penggunaan offline penuh kapan saja.</p>
+          <div class="feat-actions">
+            <a class="feat-link" href="./ketik.html?open=download">Buka Pusat Download →</a>
+          </div>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-head">
+            <span class="feat-badge">⚡</span>
+            <h3>Mesin Zero-Lag + Lazy Loading</h3>
+          </div>
+          <p>Update DOM O(1) dan pemuatan modul bertahap sehingga tetap mulus 60–120 FPS di laptop maupun ponsel spesifikasi ringan.</p>
+          <div class="feat-actions">
+            <button type="button" class="feat-link" id="btn-toggle-perf">⚙️ Mode Performa: Seimbang</button>
+          </div>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-head">
+            <span class="feat-badge">⌨️</span>
+            <h3>Keyboard Layar &amp; Panduan Jari</h3>
+          </div>
+          <p>Visualisasi tombol tujuan dan efek tekan langsung di layar untuk membantu latihan mengetik 10 jari secara akurat.</p>
+          <div class="feat-actions">
+            <a class="feat-link" href="./ketik.html">Coba di Arena →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Executive Banner -->
+    <section class="cta-banner">
+      <div>
+        <h3>Siap Mencetak Rekor Kecepatan Baru?</h3>
+        <p>Masuk ke arena ketik utama dengan tema favorit Anda, pilih topik bacaan atau kode, dan rasakan respons zero-lag seketika.</p>
+      </div>
+      <a class="cta-lg primary" href="./ketik.html">▶ Masuk ke Studio Sekarang</a>
+    </section>
+
+    <footer class="foot">
+      <span>KetikCepat Pro · Studio Mengetik Mewah, Zero-Lag &amp; Lazy Loading</span>
+      <div class="foot-keys">
+        <span><span class="kbd">Tab</span> + <span class="kbd">Enter</span> Ulang cepat</span>
+        <span><span class="kbd">Esc</span> Jeda / Menu</span>
+        <a href="./ketik.html">Buka ketik.html →</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Load Personal Best & Preferences
+      var prefs = {};
+      try {
+        var pbs = JSON.parse(localStorage.getItem('kc_pbs_v1') || '{}');
+        var vals = Object.values(pbs).filter(function (n) { return typeof n === 'number'; });
+        if (vals.length) document.getElementById('home-best-wpm').textContent = Math.max.apply(null, vals) + ' WPM';
+        prefs = JSON.parse(localStorage.getItem('kc_prefs_v1') || '{}');
+      } catch (e) {}
+
+      var toastTimer = null;
+      function toast(msg) {
+        var old = document.querySelector('.toast');
+        if (old) old.remove();
+        if (toastTimer) clearTimeout(toastTimer);
+        var el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        document.body.appendChild(el);
+        toastTimer = setTimeout(function () { el.remove(); }, 2300);
+      }
+
+      // 2. Luxury Instant Theme Swatches (syncs directly with ketik.html)
+      var SWATCHES = [
+        { id: 'obsidian-amber', name: 'Obsidian', bg: '#0c0e14', elev: '#131722', surf: '#191f2e', text: '#eef2ff', sub: '#8896ab', acc: '#f59e0b', accTxt: '#0c0e14', ok: '#34d399', err: '#f43f5e', light: 0 },
+        { id: 'champagne-noir', name: 'Champagne', bg: '#0e0c0a', elev: '#171411', surf: '#221d18', text: '#f5efe6', sub: '#8c7e6d', acc: '#d4af37', accTxt: '#0e0c0a', ok: '#e6dcc8', err: '#e11d48', light: 0 },
+        { id: 'tokyo-night', name: 'Tokyo', bg: '#1a1b26', elev: '#16161e', surf: '#24283b', text: '#c0caf5', sub: '#727ca8', acc: '#7aa2f7', accTxt: '#0c0e14', ok: '#9ece6a', err: '#f7768e', light: 0 },
+        { id: 'royal-emerald', name: 'Emerald', bg: '#06120e', elev: '#0b1e18', surf: '#122e25', text: '#ecfdf5', sub: '#699787', acc: '#10b981', accTxt: '#06120e', ok: '#6ee7b7', err: '#fb7185', light: 0 },
+        { id: 'swiss-paper', name: 'Swiss Light', bg: '#f8fafc', elev: '#ffffff', surf: '#f1f5f9', text: '#0f172a', sub: '#64748b', acc: '#2563eb', accTxt: '#ffffff', ok: '#16a34a', err: '#dc2626', light: 1 },
+        { id: 'cyber-2077', name: 'Cyber', bg: '#0b0a10', elev: '#14121f', surf: '#1e1b2e', text: '#fdfbf7', sub: '#857ca8', acc: '#fcee09', accTxt: '#0b0a10', ok: '#00f0ff', err: '#ff003c', light: 0 }
+      ];
+
+      function buildThemeVars(s) {
+        return {
+          '--bg': s.bg, '--bg-elev': s.elev, '--surface': s.surf, '--surface-hover': s.surf,
+          '--text': s.text, '--sub': s.sub, '--caret': s.acc, '--accent': s.acc,
+          '--accent-text': s.accTxt, '--ok': s.ok, '--error': s.err, '--error-extra': s.err,
+          '--border': s.light ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.085)'
+        };
+      }
+
+      var swWrap = document.getElementById('quick-swatches');
+      function applyQuickTheme(s, save) {
+        var vars = buildThemeVars(s);
+        var r = document.documentElement.style;
+        for (var k in vars) r.setProperty(k, vars[k]);
+        var mc = document.querySelector('meta[name="theme-color"]');
+        if (mc) mc.setAttribute('content', s.bg);
+        swWrap.querySelectorAll('.swatch-pill').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.id === s.id);
+        });
+        if (save) {
+          try {
+            prefs.themeId = s.id;
+            localStorage.setItem('kc_prefs_v1', JSON.stringify(prefs));
+            localStorage.setItem('kc_boot_theme', JSON.stringify({ vars: vars, perf: prefs.perfMode || 'balanced' }));
+            toast('Tema "' + s.name + '" diterapkan!');
+          } catch (e) {}
+        }
+      }
+
+      SWATCHES.forEach(function (s) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch-pill' + ((prefs.themeId || 'obsidian-amber') === s.id ? ' active' : '');
+        b.dataset.id = s.id;
+        b.innerHTML = '<span class="swatch-dot" style="background:' + s.acc + ';color:' + s.acc + '"></span>' + s.name;
+        b.onclick = function () { applyQuickTheme(s, true); };
+        swWrap.appendChild(b);
+      });
+
+      // 3. Lightweight Web Audio Mechanical Sound Synthesizer (0 KB external files)
+      var actx = null;
+      var SOUND_MODES = [
+        { id: 'off', label: 'Suara: Mati' },
+        { id: 'thock', label: 'Suara: Thocky' },
+        { id: 'clicky', label: 'Suara: Clicky' }
+      ];
+      var soundIdx = 0;
+
+      function playKeySound(kind) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!actx) actx = new AC();
+        if (actx.state === 'suspended') actx.resume();
+        var now = actx.currentTime;
+        var osc = actx.createOscillator();
+        var g = actx.createGain();
+        if (kind === 'clicky') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1150 + Math.random() * 140, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.025);
+          g.gain.setValueAtTime(0.11, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+          osc.connect(g).connect(actx.destination);
+          osc.start(now);
+          osc.stop(now + 0.032);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(165 + Math.random() * 22, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.045);
+          g.gain.setValueAtTime(0.16, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(g).connect(actx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        }
+      }
+
+      document.getElementById('btn-test-thock').onclick = function () {
+        playKeySound('thock');
+        toast('🔊 Bunyi mekanikal Thocky Cream!');
+      };
+      document.getElementById('btn-test-clicky').onclick = function () {
+        playKeySound('clicky');
+        toast('🔔 Bunyi mekanikal Cherry Clicky!');
+      };
+
+      var soundBtn = document.getElementById('mini-sound-btn');
+      soundBtn.onclick = function () {
+        soundIdx = (soundIdx + 1) % SOUND_MODES.length;
+        var mode = SOUND_MODES[soundIdx];
+        soundBtn.textContent = mode.label;
+        soundBtn.classList.toggle('active', mode.id !== 'off');
+        if (mode.id !== 'off') playKeySound(mode.id);
+      };
+
+      // 4. Performance Mode Toggle right on Home
+      var perfBtn = document.getElementById('btn-toggle-perf');
+      function syncPerfBtn() {
+        var isUltra = (prefs.perfMode || 'balanced') === 'ultra';
+        perfBtn.textContent = isUltra ? '⚡ Mode Performa: Ultra-Fast' : '⚙️ Mode Performa: Seimbang';
+      }
+      syncPerfBtn();
+      perfBtn.onclick = function () {
+        prefs.perfMode = (prefs.perfMode === 'ultra') ? 'balanced' : 'ultra';
+        document.documentElement.dataset.perf = prefs.perfMode;
+        try {
+          localStorage.setItem('kc_prefs_v1', JSON.stringify(prefs));
+          var bootRaw = localStorage.getItem('kc_boot_theme');
+          var bootObj = bootRaw ? JSON.parse(bootRaw) : { vars: buildThemeVars(SWATCHES[0]) };
+          bootObj.perf = prefs.perfMode;
+          localStorage.setItem('kc_boot_theme', JSON.stringify(bootObj));
+        } catch (e) {}
+        syncPerfBtn();
+        toast(prefs.perfMode === 'ultra' ? 'Mode Ultra-Fast Zero-FX aktif!' : 'Mode Seimbang aktif!');
+      };
+
+      // 5. Interactive Playable Mini-Console in Hero
+      var PHRASES = {
+        all: [
+          'kecepatan sejati lahir dari ketenangan dan ritme jari yang tepat',
+          'kereta krl melaju mulus melewati stasiun manggarai menuju jakarta kota',
+          'raja ampat memikat dunia lewat air laut pirus dan gugusan pulau hijau',
+          'lazy loading menjaga aplikasi web tetap ringan responsif dan bebas lag',
+          'tanah airku tidak kulupakan kan terkenang selama hidupku'
+        ],
+        krl: [
+          'kereta krl melaju mulus melewati stasiun manggarai menuju jakarta kota',
+          'kereta cepat whoosh menghubungkan jakarta dan bandung dalam hitungan menit'
+        ],
+        wisata: [
+          'raja ampat memikat dunia lewat air laut pirus dan gugusan pulau hijau',
+          'matahari terbit di puncak penanjakan bromo selalu memukau setiap pelancong'
+        ],
+        it: [
+          'lazy loading menjaga aplikasi web tetap ringan responsif dan bebas lag',
+          'arsitektur zero lag memastikan setiap ketukan tombol tampil seketika'
+        ],
+        lirik: [
+          'tanah airku tidak kulupakan kan terkenang selama hidupku',
+          'bengawan solo riwayatmu ini sedari dulu jadi perhatian insani'
+        ]
+      };
+
+      var activeCat = 'all';
+      var sampleIdx = 0;
+      var target = PHRASES.all[0];
+      var typed = '';
+      var startedAt = 0;
+      var finished = false;
+
+      var miniArena = document.getElementById('mini-arena');
+      var miniText = document.getElementById('mini-text');
+      var miniInput = document.getElementById('mini-input');
+      var miniHint = document.getElementById('mini-hint');
+      var miniBar = document.getElementById('mini-bar');
+      var miniChars = document.getElementById('mini-chars');
+
+      function escHtml(ch) {
+        if (ch === '&') return '&amp;';
+        if (ch === '<') return '&lt;';
+        if (ch === '>') return '&gt;';
+        return ch;
+      }
+
+      function renderMini() {
+        var okHtml = '';
+        var correct = 0;
+        for (var i = 0; i < target.length; i++) {
+          var ch = target[i];
+          var safe = escHtml(ch);
+          if (i < typed.length) {
+            if (typed[i] === ch) {
+              correct++;
+              okHtml += '<span class="ch-ok">' + safe + '</span>';
+            } else {
+              okHtml += '<span class="ch-err">' + safe + '</span>';
+            }
+          } else if (i === typed.length) {
+            okHtml += '<span class="ch-cur">' + safe + '</span>';
+          } else {
+            okHtml += '<span class="ch-rem">' + safe + '</span>';
+          }
+        }
+        miniText.innerHTML = okHtml;
+        var pct = target.length ? Math.round((typed.length / target.length) * 100) : 0;
+        miniBar.style.width = pct + '%';
+        miniChars.textContent = typed.length + '/' + target.length + ' kar';
+
+        var acc = typed.length ? Math.round((correct / typed.length) * 100) : 100;
+        document.getElementById('mini-acc').textContent = acc + '%';
+        if (startedAt && typed.length > 0) {
+          var mins = Math.max((performance.now() - startedAt) / 60000, 1 / 60);
+          document.getElementById('mini-wpm').textContent = Math.round((correct / 5) / mins) + ' WPM';
+        } else {
+          document.getElementById('mini-wpm').textContent = '0 WPM';
+        }
+      }
+
+      function resetMini(nextPhrase) {
+        var list = PHRASES[activeCat] || PHRASES.all;
+        if (nextPhrase) {
+          sampleIdx = (sampleIdx + 1) % list.length;
+        } else {
+          sampleIdx = sampleIdx % list.length;
+        }
+        target = list[sampleIdx];
+        typed = '';
+        startedAt = 0;
+        finished = false;
+        miniInput.value = '';
+        miniHint.innerHTML = '<span>Klik kotak ini &amp; langsung ketik untuk pemanasan</span><span id="mini-hint-badge"></span>';
+        renderMini();
+      }
+
+      document.getElementById('mini-cat-list').addEventListener('click', function (e) {
+        var btn = e.target.closest('.cat-pill');
+        if (!btn) return;
+        activeCat = btn.dataset.cat || 'all';
+        sampleIdx = 0;
+        document.querySelectorAll('#mini-cat-list .cat-pill').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        resetMini(false);
+        miniInput.focus({ preventScroll: true });
+      });
+
+      miniArena.onclick = function () {
+        miniInput.focus({ preventScroll: true });
+        if (window.innerWidth <= 720) {
+          setTimeout(function () {
+            miniArena.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }, 120);
+        }
+      };
+      miniInput.onfocus = function () { miniArena.classList.add('focused'); };
+      miniInput.onblur = function () { miniArena.classList.remove('focused'); };
+      miniInput.oninput = function () {
+        if (!startedAt && miniInput.value.length > 0) startedAt = performance.now();
+        var sMode = SOUND_MODES[soundIdx].id;
+        if (sMode !== 'off' && miniInput.value.length > typed.length) playKeySound(sMode);
+        typed = miniInput.value.slice(0, target.length);
+        miniInput.value = typed;
+        renderMini();
+        if (typed.length >= target.length && !finished) {
+          finished = true;
+          var wpmTxt = document.getElementById('mini-wpm').textContent;
+          var accTxt = document.getElementById('mini-acc').textContent;
+          miniHint.innerHTML = '<strong>✓ Selesai (' + wpmTxt + ' · ' + accTxt + ')</strong><span>Klik Acak atau buka Studio →</span>';
+          toast('Pemanasan selesai: ' + wpmTxt + ' (' + accTxt + ')!');
+        }
+      };
+
+      document.getElementById('mini-shuffle-btn').onclick = function () {
+        resetMini(true);
+        miniInput.focus({ preventScroll: true });
+      };
+      document.getElementById('mini-reset-btn').onclick = function () {
+        resetMini(false);
+        miniInput.focus({ preventScroll: true });
+      };
+      renderMini();
+
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>
