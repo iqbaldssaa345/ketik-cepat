@@ -144,11 +144,32 @@ const RAW_THEMES = [
   ['topaz-flare', 'Topaz Flare', 'Aurora & Jewel', '#141008', '#211a0d', '#302613', '#fefce8', '#8f7d54', '#eab308', '#fef08a', '#ef4444', 0],
   ['opal-mist', 'Opal Mist', 'Aurora & Jewel', '#eef5f7', '#ffffff', '#dce9ed', '#163038', '#74949e', '#0d9488', '#115e59', '#e11d48', 1],
   ['nebula-drift', 'Nebula Drift', 'Aurora & Jewel', '#0b0917', '#131029', '#1d183d', '#f0f9ff', '#6d649e', '#f472b6', '#c7d2fe', '#fb7185', 0],
-  ['prism-quartz', 'Prism Quartz', 'Aurora & Jewel', '#111018', '#191824', '#242233', '#fafafa', '#787494', '#38bdf8', '#e4e4e7', '#fb7185', 0]
+  ['prism-quartz', 'Prism Quartz', 'Aurora & Jewel', '#111018', '#191824', '#242233', '#fafafa', '#787494', '#38bdf8', '#e4e4e7', '#fb7185', 0],
+
+  // 11. Nusantara & Budaya Indonesia (10 — PRD Bagian 7.2)
+  ['batik-parang', 'Batik Parang Sogan', 'Nusantara', '#18110c', '#241a12', '#332419', '#fdf5e6', '#9e846c', '#e09f3e', '#f3e5ab', '#ef4444', 0],
+  ['songket-emas', 'Songket Palembang', 'Nusantara', '#1c0a0e', '#291016', '#38161f', '#fff8eb', '#a6767e', '#f59e0b', '#fde68a', '#fb7185', 0],
+  ['wayang-kulit', 'Wayang Purwa', 'Nusantara', '#14100c', '#1f1913', '#2c231b', '#f7efe1', '#8c7d6b', '#d97706', '#e7d8c1', '#ef4444', 0],
+  ['bromo-senja', 'Bromo Tengger Senja', 'Nusantara', '#0f0e17', '#181624', '#232036', '#fff1e6', '#7c7699', '#fb923c', '#fed7aa', '#f43f5e', 0],
+  ['raja-ampat', 'Raja Ampat Karst', 'Nusantara', '#04181c', '#08262c', '#0e363e', '#ecfeff', '#528e99', '#06b6d4', '#a5f3fc', '#fb7185', 0],
+  ['borobudur-fajar', 'Borobudur Fajar', 'Nusantara', '#131418', '#1c1e24', '#272a33', '#f5f5f4', '#7d8290', '#f59e0b', '#e7e5e4', '#f87171', 0],
+  ['sawah-ubud', 'Terasering Ubud', 'Nusantara', '#0c170f', '#132418', '#1c3323', '#f0fdf4', '#63876e', '#4ade80', '#bbf7d0', '#fb7185', 0],
+  ['tenun-sumba', 'Tenun Ikat Sumba', 'Nusantara', '#f6efe6', '#fffaf3', '#e8dac8', '#2c1d14', '#8f7563', '#b45309', '#422c1e', '#dc2626', 1],
+  ['danau-toba', 'Kaldera Toba', 'Nusantara', '#071320', '#0d1e33', '#142c47', '#eff6ff', '#5d7ca3', '#38bdf8', '#dbeafe', '#fb7185', 0],
+  ['kopi-gayo', 'Gayo Arabika', 'Nusantara', '#120e0b', '#1c1611', '#281f18', '#f5ebe0', '#877262', '#c08552', '#ede0d4', '#ef4444', 0],
+
+  // 12. Aksesibilitas & Musiman (6 — PRD Bagian 7.2 & WCAG AAA)
+  ['hc-dark-aaa', 'High Contrast Dark AAA', 'Aksesibilitas & Musiman', '#000000', '#0a0a0a', '#171717', '#ffffff', '#a3a3a3', '#ffff00', '#00ff88', '#ff4444', 0],
+  ['hc-light-aaa', 'High Contrast Light AAA', 'Aksesibilitas & Musiman', '#ffffff', '#f8fafc', '#e2e8f0', '#000000', '#475569', '#0038a8', '#000000', '#b91c1c', 1],
+  ['colorblind-safe', 'Ramah Buta Warna (Okabe)', 'Aksesibilitas & Musiman', '#0b1017', '#121a26', '#1b2638', '#f8fafc', '#7c8ea6', '#56b4e9', '#f0e442', '#d55e00', 0],
+  ['merah-putih-17', 'Dirgahayu 17 Agustus', 'Aksesibilitas & Musiman', '#fcfcfc', '#ffffff', '#f1f5f9', '#1e293b', '#64748b', '#dc2626', '#0f172a', '#991b1b', 1],
+  ['ramadan-mubarak', 'Lentera Ramadan', 'Aksesibilitas & Musiman', '#071410', '#0d221b', '#143329', '#fefce8', '#5e8c7c', '#fbbf24', '#fde68a', '#fb7185', 0],
+  ['tahun-baru-fest', 'Kembang Api Tahun Baru', 'Aksesibilitas & Musiman', '#090814', '#121026', '#1c1838', '#f8fafc', '#6e689e', '#f59e0b', '#38bdf8', '#fb7185', 0]
 ];
 
 export const THEME_CATEGORIES = [
   'Semua',
+  'Nusantara',
   'Studio Dark',
   'Light & Paper',
   'Coding IDE',
@@ -159,6 +180,7 @@ export const THEME_CATEGORIES = [
   'Retro & Terminal',
   'Coffee & Warm',
   'Aurora & Jewel',
+  'Aksesibilitas & Musiman',
   'Kustom Saya'
 ];
 
@@ -217,4 +239,99 @@ export function findThemeById(id, customThemes = []) {
   if (custom) return custom;
   const row = RAW_THEMES.find((r) => r[0] === id) || RAW_THEMES[0];
   return hydrateTheme(row);
+}
+
+// WCAG 2.1 Relative Luminance & Contrast Ratio (PRD T-009 & Bagian 8)
+function hexToLuminance(hex) {
+  const c = String(hex || '#000000').replace('#', '');
+  if (c.length !== 6) return 0;
+  const chan = (i) => {
+    const s = parseInt(c.slice(i, i + 2), 16) / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * chan(0) + 0.7152 * chan(2) + 0.0722 * chan(4);
+}
+
+export function getContrastRatio(hexA, hexB) {
+  const l1 = hexToLuminance(hexA);
+  const l2 = hexToLuminance(hexB);
+  const bright = Math.max(l1, l2);
+  const dark = Math.min(l1, l2);
+  return Number(((bright + 0.05) / (dark + 0.05)).toFixed(2));
+}
+
+// Standard KetikKilat .kktema Schema Converter (PRD Bagian 7.3 & T-008)
+export function toKkTemaObject(themeObj, prefs = {}) {
+  const v = themeObj.vars || {};
+  return {
+    format: 'kktema',
+    id: themeObj.id || 'custom-theme',
+    name: themeObj.name || 'Tema Kustom',
+    category: themeObj.category || 'Kustom Saya',
+    version: 1,
+    mode: themeObj.isLight ? 'light' : 'dark',
+    colors: {
+      background: v['--bg'] || '#0c0e14',
+      bgElev: v['--bg-elev'] || '#131722',
+      surface: v['--surface'] || '#191f2e',
+      text: v['--sub'] || '#64748b',
+      textUi: v['--text'] || '#eef2ff',
+      textTyped: v['--ok'] || '#e2e8f0',
+      textError: v['--error'] || '#f43f5e',
+      caret: v['--caret'] || v['--accent'] || '#f59e0b',
+      accent: v['--accent'] || '#f59e0b'
+    },
+    typography: {
+      fontFamily: prefs.fontType === 'sans' ? 'Inter' : prefs.fontType === 'serif' ? 'Georgia' : 'JetBrains Mono',
+      fontSize: prefs.fontSize || 27,
+      lineHeight: 1.7,
+      letterSpacing: 0.2
+    },
+    background: {
+      type: prefs.bgPattern || 'aurora',
+      blur: prefs.bgBlur ?? 0,
+      dim: prefs.bgDim ?? 0.55
+    },
+    caretStyle: prefs.caretStyle || 'line',
+    sound: prefs.soundProfile || 'thock'
+  };
+}
+
+export function fromKkTemaObject(parsed) {
+  if (parsed && parsed.vars && parsed.vars['--bg']) {
+    return {
+      ...parsed,
+      id: 'custom-' + Date.now().toString(36),
+      category: 'Kustom Saya',
+      isCustom: true
+    };
+  }
+  if (parsed && parsed.colors && parsed.colors.background) {
+    const c = parsed.colors;
+    const isLight = parsed.mode === 'light' || isColorBright(c.background);
+    const accent = c.accent || c.caret || '#f59e0b';
+    return {
+      id: 'custom-' + (parsed.id || 'kk') + '-' + Date.now().toString(36),
+      name: parsed.name || 'Impor .kktema',
+      category: 'Kustom Saya',
+      isLight,
+      isCustom: true,
+      vars: {
+        '--bg': c.background,
+        '--bg-elev': c.bgElev || adjustHex(c.background, isLight ? 8 : 10),
+        '--surface': c.surface || adjustHex(c.background, isLight ? -12 : 20),
+        '--surface-hover': adjustHex(c.surface || c.background, isLight ? -16 : 28),
+        '--text': c.textUi || (isLight ? '#0f172a' : '#eef2ff'),
+        '--sub': c.text || '#64748b',
+        '--caret': c.caret || accent,
+        '--accent': accent,
+        '--accent-text': isColorBright(accent) ? '#0b0d12' : '#ffffff',
+        '--ok': c.textTyped || '#e2e8f0',
+        '--error': c.textError || '#f43f5e',
+        '--error-extra': adjustHex(c.textError || '#f43f5e', -25),
+        '--border': isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.1)'
+      }
+    };
+  }
+  throw new Error('Skema tema (.kktema / JSON) tidak dikenali');
 }

@@ -1,0 +1,21 @@
+name: ketik_kilat
+description: KetikKilat — Aplikasi Latihan Ketik Cepat Premium (Zero-Lag, 140+ Tema .kktema, <= 10 MB Split-per-ABI)
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+# Sengaja bebas dari plugin berat agar APK arm64 split-per-abi <= 8-10 MB (PRD Bagian 5.3 & 13.5)
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/packs/themes-120.json

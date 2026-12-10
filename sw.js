@@ -1,5 +1,5 @@
-/* KetikCepat Pro Service Worker — Ultra-lightweight Lazy Cache */
-const CACHE_NAME = 'ketikcepat-v1.1.0';
+/* KetikKilat Service Worker — Network-First App Shell + Lazy Module Offline Cache */
+const CACHE_NAME = 'ketikkilat-v1.0.0';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -34,15 +34,12 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(req).then((res) => {
+      if (res && res.status === 200 && res.type === 'basic') {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+      }
+      return res;
+    }).catch(() => caches.match(req))
   );
 });

@@ -1,7 +1,7 @@
 {
-  "name": "KetikCepat Pro — Studio Mengetik Cepat",
-  "short_name": "KetikCepat",
-  "description": "Aplikasi latihan ketik cepat ultra-ringan, zero-lag, lazy loading, 120+ tema kustom & background studio. Bisa offline di Windows & HP.",
+  "name": "KetikKilat — Aplikasi Latihan Ketik Cepat Premium",
+  "short_name": "KetikKilat",
+  "description": "Aplikasi latihan ketik cepat ultra-ringan (<= 10 MB), zero-lag, 140+ tema (.kktema), pelajaran 10 jari & offline penuh di Windows & HP.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -16,7 +16,17 @@
       "url": "./ketik.html"
     },
     {
-      "name": "124+ Tema Studio",
+      "name": "Pelajaran 10 Jari",
+      "short_name": "10 Jari",
+      "url": "./ketik.html?mode=lessons&open=lessons"
+    },
+    {
+      "name": "Tantangan Harian",
+      "short_name": "Harian",
+      "url": "./ketik.html?mode=daily"
+    },
+    {
+      "name": "140+ Tema Studio",
       "short_name": "Tema",
       "url": "./ketik.html?open=themes"
     }

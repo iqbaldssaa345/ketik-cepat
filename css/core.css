@@ -297,12 +297,14 @@ html, body {
 .hud-card.is-urgent {
   border-color: color-mix(in srgb, var(--error) 65%, var(--border));
   background: linear-gradient(155deg, color-mix(in srgb, var(--error) 18%, var(--bg-elev)), color-mix(in srgb, var(--bg-elev) 90%, transparent));
-  animation: urgentPulse 0.85s ease-in-out infinite;
 }
-.hud-card.is-urgent .hud-val { color: var(--error); }
-@keyframes urgentPulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--error) 22%, transparent); }
-  50% { box-shadow: 0 0 22px 2px color-mix(in srgb, var(--error) 26%, transparent); }
+.hud-card.is-urgent .hud-val {
+  color: var(--error);
+  animation: urgentTextPulse 0.85s ease-in-out infinite;
+}
+@keyframes urgentTextPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.58; }
 }
 
 /* Streak Fire System */
@@ -837,7 +839,17 @@ html[data-perf="ultra"] #bg-image {
   filter: none !important;
 }
 
-/* Mobile Responsive */
+/* Mobile Responsive & Virtual Keyboard Anti-Occlusion (PRD 9.4 & AC-12) */
+html.mobile-kb-open .topbar,
+html.mobile-kb-open .footer,
+html.mobile-kb-open .keyboard-dock {
+  display: none !important;
+}
+html.mobile-kb-open .app-shell {
+  padding-top: 6px;
+  gap: 8px;
+}
+
 @media (max-width: 720px) {
   .btn-label { display: none; }
   .icon-btn { padding: 0 10px; }

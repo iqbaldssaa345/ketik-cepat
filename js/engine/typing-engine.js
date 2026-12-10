@@ -137,7 +137,7 @@ export class TypingEngine {
         const clean = val.slice(0, -1);
         if (clean.length > 0 || this.charIdx > 0) {
           this._applyWordTyped(clean);
-          this._advanceWord();
+          if (this.state === 'running') this._advanceWord();
         } else {
           this._syncInputValue('');
         }
@@ -145,6 +145,11 @@ export class TypingEngine {
       }
 
       this._applyWordTyped(val);
+    });
+
+    // Sync countdown immediately when browser tab returns to foreground
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && this.state === 'running') this._tick();
     });
 
     // Recalculate caret smoothly on resize
@@ -171,7 +176,7 @@ export class TypingEngine {
     this.mode = mode;
     this.subMode = subMode;
     this.timerDirection = timerDirection;
-    this.timeLimitSec = Number(timeLimitSec) || 30;
+    this.timeLimitSec = Math.max(5, Math.min(3600, Math.round(Number(timeLimitSec) || 30)));
     this.hardcore = !!hardcore;
     this.noBackspace = !!noBackspace;
     this.smoothCaret = smoothCaret !== false;
@@ -265,15 +270,19 @@ export class TypingEngine {
     const now = performance.now();
     const elapsedSec = Math.max(0, (now - this.startTime) / 1000);
 
-    if (this.timerDirection === 'countdown' && this.timeLimitSec > 0) {
-      if (elapsedSec >= this.timeLimitSec) {
-        this.onTick({ ...this.computeStats(this.timeLimitSec), remaining: 0, elapsed: this.timeLimitSec });
-        this.finish();
-        return;
+    try {
+      if (this.timerDirection === 'countdown' && this.timeLimitSec > 0) {
+        if (elapsedSec >= this.timeLimitSec) {
+          this.onTick({ ...this.computeStats(this.timeLimitSec), remaining: 0, elapsed: this.timeLimitSec });
+          this.finish();
+          return;
+        }
+        this.onTick(this.computeStats(elapsedSec));
+      } else {
+        this.onTick(this.computeStats(elapsedSec));
       }
-      this.onTick(this.computeStats(elapsedSec));
-    } else {
-      this.onTick(this.computeStats(elapsedSec));
+    } catch (err) {
+      console.error('Tick HUD error:', err);
     }
 
     const wholeSec = Math.floor(elapsedSec);
@@ -286,7 +295,7 @@ export class TypingEngine {
 
   _runGhostCaret() {
     const step = () => {
-      if (this.state !== 'running' || !this.ghostWpm) return;
+      if (this.state !== 'running' || !this.ghostWpm || !this._flatChars.length) return;
       const elapsedMin = (performance.now() - this.startTime) / 60000;
       const charTarget = Math.floor(this.ghostWpm * 5 * elapsedMin);
       const node = this._flatChars[Math.min(charTarget, this._flatChars.length - 1)];
@@ -368,9 +377,12 @@ export class TypingEngine {
     const continuousMode = this.mode === 'time' || this.mode === 'zen' || (this.timerDirection === 'countdown' && this.mode !== 'words');
 
     // Auto-append more words when approaching end in continuous modes
-    if (continuousMode && this.wordIdx >= this.words.length - 8) {
-      const more = this.onNeedMoreWords(35);
-      if (more && more.length) this.appendWords(more);
+    if (continuousMode && (this.words.length - this.wordIdx) <= 10) {
+      for (let b = 0; b < 6 && (this.words.length - this.wordIdx) < 28; b++) {
+        const more = this.onNeedMoreWords(35);
+        if (!more || !more.length) break;
+        this.appendWords(more);
+      }
     }
 
     // Auto-complete on last character of last word in finite modes
@@ -462,9 +474,12 @@ export class TypingEngine {
     const continuousMode = this.mode === 'time' || this.mode === 'zen' || (this.timerDirection === 'countdown' && this.mode !== 'words');
 
     // Lazy append more words for endless/countdown modes
-    if (continuousMode && this.wordIdx > this.words.length - 18) {
-      const more = this.onNeedMoreWords(35);
-      if (more && more.length) this.appendWords(more);
+    if (continuousMode && (this.words.length - this.wordIdx) <= 18) {
+      for (let b = 0; b < 6 && (this.words.length - this.wordIdx) < 35; b++) {
+        const more = this.onNeedMoreWords(35);
+        if (!more || !more.length) break;
+        this.appendWords(more);
+      }
     }
 
     if (!continuousMode && this.wordIdx >= this.words.length) {

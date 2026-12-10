@@ -12,6 +12,9 @@ const STARTER_EN = 'the be to of and a in that have it for not on with he as you
 const SUB_MODES = {
   time: [15, 30, 60, 120, 300],
   words: [10, 25, 50, 100, 200],
+  lessons: ['Kurikulum 10 Jari', 'L01', 'L03', 'L05', 'L07', 'L09', 'L12'],
+  adaptive: ['Fokus Tombol Lemah'],
+  daily: ['Hari Ini'],
   topics: ['Jelajahi 110+', 'Lirik & Lagu', 'Indonesia', 'Luar Negeri', 'Wisata', 'KRL & Transportasi', 'IT & Teknologi'],
   quote: ['pendek/acak'],
   code: ['javascript', 'python', 'php', 'sql', 'rust'],
@@ -34,13 +37,18 @@ function formatDurationPill(sec) {
   return s >= 60 && s % 60 === 0 ? `${s / 60}m` : `${s}s`;
 }
 
+const BATIK_KAWUNG_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='rgba(245,158,11,0.13)' stroke-width='1.2'%3E%3Ccircle cx='24' cy='24' r='22'/%3E%3Ccircle cx='0' cy='0' r='22'/%3E%3Ccircle cx='48' cy='0' r='22'/%3E%3Ccircle cx='0' cy='48' r='22'/%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3Ccircle cx='24' cy='24' r='4'/%3E%3C/g%3E%3C/svg%3E")`;
+const HEXAGON_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='36' viewBox='0 0 42 36'%3E%3Cpath d='M10.5 0L31.5 0L42 18L31.5 36L10.5 36L0 18Z' fill='none' stroke='rgba(148,163,184,0.11)' stroke-width='1'/%3E%3C/svg%3E")`;
+
 const BG_PATTERNS_CSS = {
   none: 'none',
   aurora: 'radial-gradient(ellipse 80% 55% at 15% 10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%), radial-gradient(ellipse 65% 50% at 85% 85%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 65%)',
   dots: 'radial-gradient(color-mix(in srgb, var(--sub) 35%, transparent) 1px, transparent 1px)',
   grid: 'linear-gradient(to right, color-mix(in srgb, var(--sub) 14%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--sub) 14%, transparent) 1px, transparent 1px)',
   diagonal: 'repeating-linear-gradient(-45deg, transparent, transparent 14px, color-mix(in srgb, var(--sub) 8%, transparent) 14px, color-mix(in srgb, var(--sub) 8%, transparent) 15px)',
-  radial: 'radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 15%, transparent) 0%, transparent 62%)'
+  radial: 'radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 15%, transparent) 0%, transparent 62%)',
+  hexagon: HEXAGON_SVG,
+  batik: BATIK_KAWUNG_SVG
 };
 
 const FONT_STACKS = {
@@ -57,6 +65,7 @@ let modalsCssLoaded = !!window.__KC_PORTABLE;
 // Lazy-loaded module caches
 let wordpacksMod = null;
 let topicsMod = null;
+let lessonsMod = null;
 let soundMod = null;
 let keyboardVis = null;
 
@@ -110,6 +119,11 @@ async function getTopics() {
   return topicsMod;
 }
 
+async function getLessons() {
+  if (!lessonsMod) lessonsMod = await import('./modules/lessons.js');
+  return lessonsMod;
+}
+
 async function ensureSound() {
   if (!soundMod) soundMod = await import('./modules/sound-engine.js');
   return soundMod;
@@ -160,6 +174,7 @@ function init() {
 
   const qOpen = params.get('open');
   if (qOpen === 'themes') setTimeout(openThemeStudio, 60);
+  else if (qOpen === 'lessons') setTimeout(openLessonsModal, 60);
   else if (qOpen === 'topics') setTimeout(() => openTopicsModal(), 60);
   else if (qOpen === 'customtime') setTimeout(() => openCustomDrillModal('time'), 60);
   else if (qOpen === 'stats') setTimeout(openStatsModal, 60);
@@ -184,6 +199,17 @@ function init() {
   // Register Service Worker for offline PWA (< 1 MB)
   if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Adaptive Quality Frame Budget Monitor (PRD 11.3.4 & AC-05: Auto-downgrade heavy FX if FPS drops)
+  startAdaptiveQualityMonitor();
+
+  // Adjust arena visibility when mobile virtual keyboard opens (PRD 9.4 & AC-12)
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      const kbOpen = window.visualViewport.height < window.innerHeight * 0.76;
+      document.documentElement.classList.toggle('mobile-kb-open', kbOpen);
+    });
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -213,6 +239,44 @@ function generateWordsSync(count = 60) {
 
 async function buildWordsForCurrentMode(pickNewTopic = false) {
   const banner = $('topic-banner');
+  if (prefs.mode === 'lessons') {
+    const lm = await getLessons();
+    const lid = (prefs.subMode && prefs.subMode.startsWith('L')) ? prefs.subMode : (prefs.lessonId || 'L01');
+    prefs.lessonId = lid;
+    const lesson = lm.getLessonById(lid);
+    if (banner) {
+      banner.hidden = false;
+      $('topic-cat-tag').textContent = `🎓 ${lesson.level}`;
+      $('topic-title-txt').textContent = `${lesson.title} (${lesson.keys})`;
+    }
+    if (!prefs.showKeyboard) {
+      prefs.showKeyboard = false;
+      toggleKeyboardDock();
+    }
+    return lesson.text.split(/\s+/).filter(Boolean);
+  }
+  if (prefs.mode === 'adaptive') {
+    const [lm, keyAgg] = await Promise.all([getLessons(), idbGet('key_agg_stats')]);
+    const res = lm.buildAdaptiveWords(keyAgg, 45);
+    if (banner) {
+      banner.hidden = false;
+      $('topic-cat-tag').textContent = '🎯 ADAPTIF';
+      $('topic-title-txt').textContent = res.weakKeys.length
+        ? `Fokus Tombol Sering Salah: ${res.weakKeys.map((k) => k.toUpperCase()).join(', ')}`
+        : 'Kalibrasi 10 Jari (Belum ada tombol lemah terdeteksi)';
+    }
+    return res.words;
+  }
+  if (prefs.mode === 'daily') {
+    const lm = await getLessons();
+    const dc = lm.getDailyChallenge();
+    if (banner) {
+      banner.hidden = false;
+      $('topic-cat-tag').textContent = '📅 HARIAN';
+      $('topic-title-txt').textContent = dc.title;
+    }
+    return dc.words;
+  }
   if (prefs.mode === 'topics') {
     const tm = await getTopics();
     let topic;
@@ -275,18 +339,29 @@ function getMoreWordsForMode(count = 35) {
 }
 
 function getEffectiveTimerConfig() {
+  if (prefs.mode === 'lessons' || prefs.mode === 'daily') {
+    return { dir: 'countup', limit: 60 };
+  }
   const dir = prefs.mode === 'zen' ? 'free' : (prefs.timerDirection || 'countdown');
-  const limit = prefs.mode === 'time' ? (Number(prefs.subMode) || 30) : (Number(prefs.customTimeSec) || 60);
+  const rawLimit = prefs.mode === 'time' ? (Number(prefs.subMode) || 30) : (Number(prefs.customTimeSec) || 60);
+  const limit = Math.max(5, Math.min(3600, Math.round(rawLimit)));
   return { dir, limit };
 }
 
+let activeSessionSeq = 0;
 async function startNewTest(isBoot = false, pickNewTopic = false) {
+  const seq = ++activeSessionSeq;
+  engine.stopTimers();
   $('result-panel').hidden = true;
   $('typing-card').hidden = false;
   const { dir, limit } = getEffectiveTimerConfig();
   $('btn-zen-finish').hidden = !(prefs.mode === 'zen' || dir === 'free' || (prefs.mode === 'time' && dir === 'countup'));
+  resetHudDisplay();
+  if (!isBoot) engine.focus();
 
   const words = await buildWordsForCurrentMode(pickNewTopic);
+  if (seq !== activeSessionSeq) return;
+
   const modeKey = getModeKey();
   const pb = pbs[modeKey] || 0;
   $('pb-val').textContent = pb ? `${pb} WPM` : '—';
@@ -345,16 +420,14 @@ function updateStreakVisuals(combo, reset = false) {
   if (combo === 0) {
     if (lastStreakVal >= 15) {
       card.classList.remove('streak-break');
-      void card.offsetWidth;
-      card.classList.add('streak-break');
+      requestAnimationFrame(() => card.classList.add('streak-break'));
       setTimeout(() => card.classList.remove('streak-break'), 280);
     }
     lastStreakMilestone = 0;
   } else if (combo >= 25 && combo > lastStreakMilestone && (combo === 25 || combo % 50 === 0)) {
     lastStreakMilestone = combo;
     card.classList.remove('streak-pop');
-    void card.offsetWidth;
-    card.classList.add('streak-pop');
+    requestAnimationFrame(() => card.classList.add('streak-pop'));
     showToast(`🔥 Streak ${combo} — ${STREAK_LABELS[tier]}!`);
   }
 
@@ -466,6 +539,9 @@ function getModeLabel() {
   const langTxt = prefs.lang === 'en' ? 'EN' : 'ID';
   if (prefs.mode === 'time') return `Waktu ${prefs.subMode}s · ${langTxt}`;
   if (prefs.mode === 'words') return `${prefs.subMode} Kata · ${langTxt}`;
+  if (prefs.mode === 'lessons') return `Pelajaran ${prefs.lessonId || 'L01'}`;
+  if (prefs.mode === 'adaptive') return 'Latihan Adaptif Kelemahan';
+  if (prefs.mode === 'daily') return 'Tantangan Harian';
   if (prefs.mode === 'topics') return `Topik: ${$('topic-title-txt')?.textContent || '110+'}`;
   if (prefs.mode === 'code') return `Kode ${String(prefs.subMode).toUpperCase()}`;
   if (prefs.mode === 'quote') return `Kutipan · ${langTxt}`;
@@ -508,16 +584,45 @@ async function handleTestComplete(result) {
   });
 
   await ensureModalsCss();
-  const { renderInlineResult } = await import('./modules/analytics.js');
+  const [lm, { renderInlineResult }] = await Promise.all([
+    getLessons(),
+    import('./modules/analytics.js')
+  ]);
+
+  let gamifyInfo = null;
+  if (result.wpm > 0) {
+    gamifyInfo = lm.recordSessionGamification({
+      wpm: result.wpm,
+      acc: result.acc,
+      elapsedSec: result.elapsedSec || 0,
+      isDaily: prefs.mode === 'daily'
+    });
+    if (prefs.mode === 'lessons') {
+      const lres = lm.saveLessonResult(prefs.lessonId || 'L01', result.wpm, result.acc);
+      showToast(`🎓 Pelajaran ${prefs.lessonId}: ${'★'.repeat(lres.stars)}${'☆'.repeat(3 - lres.stars)}`);
+    }
+    if (gamifyInfo.newlyUnlocked?.length) {
+      showToast(`🏅 Lencana Baru: ${gamifyInfo.newlyUnlocked.join(', ')}!`);
+    }
+  }
+
   renderInlineResult({
     container: $('result-panel'),
     result,
     isNewPB,
     targetWpm: prefs.targetWpm || 0,
     modeLabel,
+    gamifyInfo,
     onRestart: () => startNewTest(),
     onNewText: () => startNewTest(),
-    onOpenStats: () => openStatsModal()
+    onOpenStats: () => openStatsModal(),
+    onPracticeWeak: () => {
+      prefs.mode = 'adaptive';
+      prefs.subMode = SUB_MODES.adaptive[0];
+      savePrefs(prefs);
+      renderSubModes();
+      startNewTest();
+    }
   });
 }
 
@@ -546,7 +651,11 @@ function applyBgVisuals(customBgDataUrl) {
   const patEl = $('bg-pattern');
   const pat = BG_PATTERNS_CSS[prefs.bgPattern] || 'none';
   patEl.style.backgroundImage = pat;
-  patEl.style.backgroundSize = prefs.bgPattern === 'dots' ? '22px 22px' : prefs.bgPattern === 'grid' ? '36px 36px' : 'auto';
+  patEl.style.backgroundSize = prefs.bgPattern === 'dots' ? '22px 22px'
+    : prefs.bgPattern === 'grid' ? '36px 36px'
+    : prefs.bgPattern === 'hexagon' ? '42px 36px'
+    : prefs.bgPattern === 'batik' ? '48px 48px'
+    : 'auto';
 
   if (customBgDataUrl !== undefined) {
     const imgEl = $('bg-image');
@@ -598,6 +707,18 @@ function renderSubModes() {
     b.onclick = () => {
       if (prefs.mode === 'custom' && val === 'edit') {
         openSettingsModal();
+        return;
+      }
+      if (prefs.mode === 'lessons') {
+        if (val === 'Kurikulum 10 Jari') {
+          openLessonsModal();
+          return;
+        }
+        prefs.subMode = val;
+        prefs.lessonId = val;
+        savePrefs(prefs);
+        renderSubModes();
+        startNewTest();
         return;
       }
       if (prefs.mode === 'topics') {
@@ -696,6 +817,50 @@ async function openCustomDrillModal(initialTab = 'time') {
       onToast: showToast
     });
   });
+}
+
+async function openLessonsModal() {
+  await openModal('🎓 Kurikulum Mengetik 10 Jari & Peta Jari (KetikKilat)', async (body) => {
+    const lm = await getLessons();
+    lm.renderLessonsModal({
+      container: body,
+      activeLessonId: prefs.lessonId || 'L01',
+      onSelectLesson: (lesson) => {
+        prefs.mode = 'lessons';
+        prefs.lessonId = lesson.id;
+        prefs.subMode = SUB_MODES.lessons.includes(lesson.id) ? lesson.id : 'Kurikulum 10 Jari';
+        savePrefs(prefs);
+        renderSubModes();
+        closeModal();
+        startNewTest();
+        showToast(`🎓 ${lesson.title}`);
+      }
+    });
+  });
+}
+
+function startAdaptiveQualityMonitor() {
+  let slowFrames = 0;
+  let lastTs = 0;
+  let downgraded = false;
+  function tick(ts) {
+    if (engine.state === 'running' && lastTs > 0 && prefs.perfMode !== 'ultra' && !downgraded) {
+      const dt = ts - lastTs;
+      if (dt > 28 && dt < 250) {
+        slowFrames++;
+        if (slowFrames >= 12) {
+          downgraded = true;
+          document.documentElement.dataset.perf = 'ultra';
+          if ($('perf-status-text')) $('perf-status-text').textContent = 'Adaptive Zero-Lag Aktif';
+        }
+      } else if (slowFrames > 0) {
+        slowFrames--;
+      }
+    }
+    lastTs = ts;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 }
 
 async function openTopicsModal(initialCategory) {
@@ -831,8 +996,12 @@ function bindUIEvents() {
   $('btn-next-set').onclick = () => startNewTest(false, prefs.mode === 'topics');
   $('btn-zen-finish').onclick = () => engine.finish('zen');
 
+  $('btn-lessons')?.addEventListener('click', () => openLessonsModal());
   $('btn-topics')?.addEventListener('click', () => openTopicsModal());
-  $('btn-change-topic')?.addEventListener('click', () => openTopicsModal());
+  $('btn-change-topic')?.addEventListener('click', () => {
+    if (prefs.mode === 'lessons') openLessonsModal();
+    else openTopicsModal();
+  });
   $('btn-topic-timer')?.addEventListener('click', () => openCustomDrillModal('time'));
   $('btn-custom-dur')?.addEventListener('click', () => openCustomDrillModal('time'));
   document.querySelectorAll('#timer-dir-group [data-dir]').forEach((btn) => {

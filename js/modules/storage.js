@@ -129,6 +129,7 @@ export const DEFAULT_PREFS = {
   cardAlpha: 0.78,
   topicId: 'lirik-tanah-airku',
   topicCat: 'Semua',
+  lessonId: 'L01',
   timerDirection: 'countdown', // 'countdown' | 'countup' | 'free'
   customTimeSec: 60,
   customWordsCount: 75,
