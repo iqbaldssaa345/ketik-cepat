@@ -285,7 +285,7 @@ export function ThemeStudioView({
   ];
 
   return (
-    <div className="max-w-5xl mx-auto pb-28">
+    <div className="max-w-5xl mx-auto pb-32 lg:pb-12">
       <Block className="!my-3">
         <Segmented strong rounded>
           <SegmentedButton active={subTab === 'gallery'} onClick={() => setSubTab('gallery')}>
@@ -309,16 +309,38 @@ export function ThemeStudioView({
       {subTab === 'gallery' && (
         <>
           <Block className="!my-2 flex flex-col gap-3">
+            <Searchbar
+              placeholder="Cari tema (iOS, Batik, Raja Ampat, Tokyo Night, WCAG...)"
+              value={query}
+              onInput={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
+              onClear={() => setQuery('')}
+              disableButton
+              disableButtonLabel="Batal"
+            />
+
             <div className="flex items-center gap-2">
-              <div className="flex-1">
-                <Searchbar
-                  placeholder="Cari tema (iOS, Batik, Raja Ampat, Tokyo Night, WCAG...)"
-                  value={query}
-                  onInput={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
-                  onClear={() => setQuery('')}
-                  disableButton
-                  disableButtonLabel="Batal"
-                />
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 flex-1 min-w-0">
+                {CATEGORIES.map((cat) => {
+                  const isAct = selectedCat === cat;
+                  return (
+                    <Chip
+                      key={cat}
+                      outline={!isAct}
+                      onClick={() => setSelectedCat(cat)}
+                      className="cursor-pointer whitespace-nowrap shrink-0"
+                      colors={
+                        isAct
+                          ? {
+                              fillBgIos: 'bg-primary',
+                              fillTextIos: 'text-[var(--kk-on-accent)]'
+                            }
+                          : undefined
+                      }
+                    >
+                      {cat}
+                    </Chip>
+                  );
+                })}
               </div>
               <Button
                 rounded
@@ -336,30 +358,6 @@ export function ThemeStudioView({
                 <Shuffle className="w-3.5 h-3.5" />
                 <span>Acak</span>
               </Button>
-            </div>
-
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              {CATEGORIES.map((cat) => {
-                const isAct = selectedCat === cat;
-                return (
-                  <Chip
-                    key={cat}
-                    outline={!isAct}
-                    onClick={() => setSelectedCat(cat)}
-                    className="cursor-pointer whitespace-nowrap shrink-0"
-                    colors={
-                      isAct
-                        ? {
-                            fillBgIos: 'bg-primary',
-                            fillTextIos: 'text-white'
-                          }
-                        : undefined
-                    }
-                  >
-                    {cat}
-                  </Chip>
-                );
-              })}
             </div>
           </Block>
 
@@ -571,7 +569,7 @@ export function ThemeStudioView({
                       active
                         ? {
                             fillBgIos: 'bg-primary',
-                            fillTextIos: 'text-white'
+                            fillTextIos: 'text-[var(--kk-on-accent)]'
                           }
                         : undefined
                     }

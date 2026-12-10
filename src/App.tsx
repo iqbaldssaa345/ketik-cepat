@@ -1,10 +1,11 @@
-// KetikKilat — macOS 26 Tahoe + iOS 26 Liquid Glass Shell (100% Konsta UI React v5.6.0)
+// KetikKilat — Full-Precision Responsive macOS 26 + iOS 26 Liquid Glass Shell (Konsta UI React v5.6.0)
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   App as KonstaApp,
   Chip,
   Glass,
   Link,
+  ListItem,
   MenuList,
   MenuListItem,
   Navbar,
@@ -74,17 +75,24 @@ import { SettingsPopup } from './components/SettingsPopup';
 import { TopicsPopup } from './components/TopicsPopup';
 
 type MainTab = 'arena' | 'lessons' | 'themes' | 'stats';
+type SegmentGroup = 'time' | 'words' | 'topics' | 'code' | 'extra';
 
-const PRIMARY_MODES: Array<{ id: DrillMode; label: string }> = [
+// 5 clean Apple HIG segments: fits 320px–2560px with ZERO horizontal scroll & ZERO text clipping
+const SEGMENT_GROUPS: Array<{ id: SegmentGroup; label: string }> = [
   { id: 'time', label: 'Waktu' },
   { id: 'words', label: 'Kata' },
-  { id: 'lessons', label: '10 Jari' },
-  { id: 'adaptive', label: 'Adaptif' },
-  { id: 'daily', label: 'Harian' },
   { id: 'topics', label: 'Bacaan' },
-  { id: 'quote', label: 'Kutipan' },
   { id: 'code', label: 'Kode' },
-  { id: 'zen', label: 'Zen' }
+  { id: 'extra', label: 'Ekstra' }
+];
+
+const EXTRA_MODES: Array<{ id: DrillMode; label: string }> = [
+  { id: 'daily', label: 'Harian' },
+  { id: 'adaptive', label: 'Adaptif' },
+  { id: 'lessons', label: '10 Jari' },
+  { id: 'quote', label: 'Kutipan' },
+  { id: 'zen', label: 'Zen' },
+  { id: 'custom', label: 'Kustom' }
 ];
 
 const TIME_OPTIONS = [15, 30, 60, 120];
@@ -97,12 +105,23 @@ const FONT_MAP: Record<UserPrefs['fontFamily'], string> = {
   serif: 'var(--kk-font-serif)'
 };
 
-const NAV_ITEMS: Array<{ id: MainTab; label: string; title: string; shortcut: string; Icon: React.ComponentType<{ className?: string }> }> = [
+const NAV_ITEMS: Array<{
+  id: MainTab;
+  label: string;
+  title: string;
+  shortcut: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}> = [
   { id: 'arena', label: 'Latihan', title: 'KetikKilat', shortcut: 'Alt 1', Icon: Keyboard },
-  { id: 'lessons', label: 'Kurikulum', title: 'Kurikulum 10 Jari', shortcut: 'Alt 2', Icon: GraduationCap },
+  { id: 'lessons', label: 'Kurikulum', title: 'Kurikulum', shortcut: 'Alt 2', Icon: GraduationCap },
   { id: 'themes', label: 'Tema', title: 'Studio Tema', shortcut: 'Ctrl K', Icon: Palette },
   { id: 'stats', label: 'Statistik', title: 'Statistik', shortcut: 'Alt 4', Icon: BarChart3 }
 ];
+
+const ACTIVE_CHIP_COLORS = {
+  fillBgIos: 'bg-primary',
+  fillTextIos: 'text-[var(--kk-on-accent)]'
+};
 
 export default function App() {
   const todayKey = useMemo(() => getTodayKey(), []);
@@ -192,7 +211,6 @@ export default function App() {
     });
   }, [prefs.themeId]);
 
-  // macOS-standard keyboard shortcuts + mobile virtual keyboard anti-occlusion
   useEffect(() => {
     const onResize = () => {
       if (!window.visualViewport) return;
@@ -204,6 +222,8 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setSettingsOpen(false);
+        setTopicsPopupOpen(false);
         setActiveTab((prev) => (prev === 'themes' ? 'arena' : 'themes'));
       } else if ((e.ctrlKey || e.metaKey) && e.key === ',') {
         e.preventDefault();
@@ -357,8 +377,15 @@ export default function App() {
     setSessionId((n) => n + 1);
   };
 
+  const activeSegment: SegmentGroup =
+    prefs.mode === 'time' || prefs.mode === 'words' || prefs.mode === 'topics' || prefs.mode === 'code'
+      ? prefs.mode
+      : 'extra';
+
   const activeNavMeta = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
   const dailyGoalPct = Math.min(1, profile.todayTests / Math.max(1, profile.dailyGoalTests));
+  const arenaInputActive =
+    activeTab === 'arena' && !settingsOpen && !topicsPopupOpen && !lastResult;
 
   return (
     <KonstaApp
@@ -367,7 +394,7 @@ export default function App() {
       iosHoverHighlight={prefs.perfMode !== 'ultra'}
       safeAreas
     >
-      {/* Static GPU-contained ambient luminance layer for authentic Liquid Glass refraction */}
+      {/* Static GPU-contained ambient luminance layer */}
       <div className="kk-ambient-layer" aria-hidden="true">
         {wallpaperUrl && (
           <div className="kk-bg-wallpaper" style={{ backgroundImage: `url("${wallpaperUrl}")` }} />
@@ -383,14 +410,17 @@ export default function App() {
 
       <div className="relative z-10 flex h-full w-full overflow-hidden">
         {/* macOS 26 Tahoe Floating Liquid Glass Sidebar (Desktop >= 1024px) */}
-        <aside className="hidden lg:flex flex-col p-3.5 pr-0 w-[264px] shrink-0 kk-recede">
+        <aside className="hidden lg:flex flex-col p-3.5 pr-0 w-[260px] shrink-0 kk-recede">
           <Glass
             highlight={false}
             className="flex flex-col justify-between h-full rounded-[28px] p-3 overflow-hidden"
           >
             <div>
               <div className="flex items-center gap-2.5 px-3 pt-2 pb-3">
-                <span className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center font-mono text-sm font-bold shadow-sm">
+                <span
+                  className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center font-mono text-sm font-bold shadow-sm shrink-0"
+                  style={{ color: 'var(--kk-on-accent)' }}
+                >
                   K
                 </span>
                 <div className="min-w-0">
@@ -401,12 +431,16 @@ export default function App() {
 
               <MenuList className="!my-1">
                 {NAV_ITEMS.map(({ id, label, shortcut, Icon }) => (
-                  <MenuListItem
+                  <ListItem
                     key={id}
-                    active={activeTab === id}
+                    menuListItem
+                    menuListItemActive={activeTab === id}
                     title={label}
                     subtitle={shortcut}
                     media={<Icon className="w-4 h-4" />}
+                    colors={{
+                      menuListItemActiveTextIos: 'text-primary dark:text-[var(--kk-on-accent)]'
+                    }}
                     onClick={() => setActiveTab(id)}
                   />
                 ))}
@@ -440,18 +474,21 @@ export default function App() {
           </Glass>
         </aside>
 
-        {/* Main Workspace Canvas (Authentic Konsta UI iOS Page) */}
-        <div className="relative flex-1 h-full min-w-0">
+        {/* Main Workspace Canvas */}
+        <div className="relative flex-1 h-full min-w-0 overflow-hidden">
           <Page className="!bg-transparent">
             <Navbar
               className="kk-hide-on-kb kk-recede"
+              leftClassName="lg:hidden"
+              rightClassName="ms-auto"
+              titleClassName="max-w-[160px] sm:max-w-[300px] truncate"
+              subtitleClassName="max-w-[160px] sm:max-w-[300px] truncate"
               title={activeNavMeta.title}
               subtitle={activeTab === 'arena' ? modeLabel : activeTheme.name}
               left={
                 <Link
                   iconOnly
                   component="button"
-                  className="lg:hidden"
                   onClick={() => setActiveTab(activeTab === 'themes' ? 'arena' : 'themes')}
                   aria-label="Studio Tema"
                 >
@@ -498,22 +535,30 @@ export default function App() {
             />
 
             {activeTab === 'arena' && (
-              <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-28 lg:pb-12 flex flex-col gap-4">
+              <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-32 lg:pb-12 flex flex-col gap-4">
+                {/* 5-Segment Apple HIG Mode Control — Zero Scroll, Zero Clipping at 320px–4K */}
                 <div className="kk-recede kk-hide-on-kb flex flex-col gap-2.5">
-                  <div className="overflow-x-auto no-scrollbar">
-                    <Segmented strong rounded className="min-w-[540px] sm:min-w-0">
-                      {PRIMARY_MODES.map((m) => (
-                        <SegmentedButton
-                          key={m.id}
-                          active={prefs.mode === m.id}
-                          onClick={() => selectMode(m.id)}
-                        >
-                          {m.label}
-                        </SegmentedButton>
-                      ))}
-                    </Segmented>
-                  </div>
+                  <Segmented strong rounded>
+                    {SEGMENT_GROUPS.map((g) => (
+                      <SegmentedButton
+                        key={g.id}
+                        active={activeSegment === g.id}
+                        onClick={() => {
+                          if (g.id === 'extra') {
+                            selectMode(
+                              activeSegment === 'extra' ? prefs.mode : 'daily'
+                            );
+                          } else {
+                            selectMode(g.id);
+                          }
+                        }}
+                      >
+                        {g.label}
+                      </SegmentedButton>
+                    ))}
+                  </Segmented>
 
+                  {/* Contextual Sub-Options & Modifiers */}
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {prefs.mode === 'time' &&
@@ -528,11 +573,7 @@ export default function App() {
                                 restartArena();
                               }}
                               className="cursor-pointer tabular-nums"
-                              colors={
-                                active
-                                  ? { fillBgIos: 'bg-primary', fillTextIos: 'text-white' }
-                                  : undefined
-                              }
+                              colors={active ? ACTIVE_CHIP_COLORS : undefined}
                             >
                               {sec}d
                             </Chip>
@@ -551,11 +592,7 @@ export default function App() {
                                 restartArena();
                               }}
                               className="cursor-pointer tabular-nums"
-                              colors={
-                                active
-                                  ? { fillBgIos: 'bg-primary', fillTextIos: 'text-white' }
-                                  : undefined
-                              }
+                              colors={active ? ACTIVE_CHIP_COLORS : undefined}
                             >
                               {cnt} kata
                             </Chip>
@@ -574,11 +611,7 @@ export default function App() {
                                 restartArena();
                               }}
                               className="cursor-pointer font-mono"
-                              colors={
-                                active
-                                  ? { fillBgIos: 'bg-primary', fillTextIos: 'text-white' }
-                                  : undefined
-                              }
+                              colors={active ? ACTIVE_CHIP_COLORS : undefined}
                             >
                               {lang}
                             </Chip>
@@ -591,18 +624,32 @@ export default function App() {
                             await ensureTopicsLoaded();
                             setTopicsPopupOpen(true);
                           }}
-                          media={<BookOpen className="w-3.5 h-3.5 text-primary" />}
-                          className="cursor-pointer"
+                          className="cursor-pointer max-w-[260px] sm:max-w-[380px]"
                         >
-                          {activeTopic ? activeTopic.title : 'Pilih dari 110 Topik Bacaan'}
+                          <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <BookOpen className="w-3.5 h-3.5 text-primary shrink-0" />
+                            <span className="truncate">
+                              {activeTopic ? activeTopic.title : 'Pilih dari 110 Topik Bacaan'}
+                            </span>
+                          </span>
                         </Chip>
                       )}
 
-                      {prefs.mode === 'lessons' && (
-                        <Chip onClick={() => setActiveTab('lessons')} className="cursor-pointer">
-                          Modul {prefs.lessonId} · Ganti
-                        </Chip>
-                      )}
+                      {activeSegment === 'extra' &&
+                        EXTRA_MODES.map((em) => {
+                          const active = prefs.mode === em.id;
+                          return (
+                            <Chip
+                              key={em.id}
+                              outline={!active}
+                              onClick={() => selectMode(em.id)}
+                              className="cursor-pointer"
+                              colors={active ? ACTIVE_CHIP_COLORS : undefined}
+                            >
+                              {em.label}
+                            </Chip>
+                          );
+                        })}
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -615,7 +662,7 @@ export default function App() {
                           }}
                           className="cursor-pointer"
                         >
-                          {prefs.lang === 'id' ? 'Indonesia' : 'English'}
+                          {prefs.lang === 'id' ? 'ID' : 'EN'}
                         </Chip>
                       )}
 
@@ -628,11 +675,7 @@ export default function App() {
                               restartArena();
                             }}
                             className="cursor-pointer"
-                            colors={
-                              prefs.punctuation
-                                ? { fillBgIos: 'bg-primary', fillTextIos: 'text-white' }
-                                : undefined
-                            }
+                            colors={prefs.punctuation ? ACTIVE_CHIP_COLORS : undefined}
                           >
                             Tanda Baca
                           </Chip>
@@ -643,11 +686,7 @@ export default function App() {
                               restartArena();
                             }}
                             className="cursor-pointer"
-                            colors={
-                              prefs.numbers
-                                ? { fillBgIos: 'bg-primary', fillTextIos: 'text-white' }
-                                : undefined
-                            }
+                            colors={prefs.numbers ? ACTIVE_CHIP_COLORS : undefined}
                           >
                             Angka
                           </Chip>
@@ -685,6 +724,7 @@ export default function App() {
                   />
                 ) : (
                   <TypingStage
+                    isActive={arenaInputActive}
                     sessionId={sessionId}
                     words={currentSession.words}
                     subtitle={currentSession.subtitle}
@@ -866,7 +906,7 @@ export default function App() {
         }}
       />
 
-      <Toast position="center" opened={!!toastMsg}>
+      <Toast position="center" opened={!!toastMsg} className="!bottom-24 lg:!bottom-6">
         <div className="text-xs font-medium">{toastMsg}</div>
       </Toast>
     </KonstaApp>

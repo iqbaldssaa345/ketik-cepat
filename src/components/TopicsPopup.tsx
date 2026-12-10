@@ -40,7 +40,11 @@ export function TopicsPopup({
   }, [catFilter, query, topics]);
 
   return (
-    <Popup opened={opened} onBackdropClick={onClose}>
+    <Popup
+      opened={opened}
+      onBackdropClick={onClose}
+      className="md:max-h-[88dvh] md:max-w-[92vw]"
+    >
       <Page>
         <Navbar
           title="Pustaka Bacaan"
@@ -73,7 +77,9 @@ export function TopicsPopup({
                   onClick={() => setCatFilter(cat)}
                   className="cursor-pointer whitespace-nowrap shrink-0"
                   colors={
-                    active ? { fillBgIos: 'bg-primary', fillTextIos: 'text-white' } : undefined
+                    active
+                      ? { fillBgIos: 'bg-primary', fillTextIos: 'text-[var(--kk-on-accent)]' }
+                      : undefined
                   }
                 >
                   {cat}

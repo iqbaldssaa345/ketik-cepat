@@ -1,4 +1,4 @@
-// Imperative O(1) 10-Finger Keymap inside Authentic Konsta UI iOS Card
+// Imperative O(1) 10-Finger Keymap — 100% Fluid Responsive from 320px Mobile to 4K Desktop
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { Badge, Glass } from 'konsta/react';
 import { FINGER_ZONES } from '../engine/core';
@@ -45,7 +45,7 @@ export const FingerKeyboard = forwardRef<FingerKeyboardHandle, { showZones?: boo
         }
         if (hintRef.current) {
           const keyLabel = ch === ' ' ? 'Spasi' : ch;
-          const shiftNote = isUpper ? ' + Shift lawan' : '';
+          const shiftNote = isUpper ? ' + Shift' : '';
           hintRef.current.textContent = zone
             ? `${zone.name} → ${keyLabel}${shiftNote}`
             : `Tombol ${keyLabel}`;
@@ -54,7 +54,7 @@ export const FingerKeyboard = forwardRef<FingerKeyboardHandle, { showZones?: boo
       flashKey(ch: string) {
         const el = keyEls.current.get(ch.toLowerCase());
         if (!el) return;
-        el.style.transform = 'scale(0.94)';
+        el.style.transform = 'scale(0.93)';
         window.setTimeout(() => {
           el.style.transform = 'scale(1)';
         }, 70);
@@ -72,19 +72,20 @@ export const FingerKeyboard = forwardRef<FingerKeyboardHandle, { showZones?: boo
     return (
       <Glass
         highlight={false}
-        className="rounded-[24px] p-4 kk-hide-on-kb select-none"
+        className="rounded-[24px] p-3 sm:p-4 kk-hide-on-kb select-none overflow-hidden w-full"
       >
-        <div className="flex items-center justify-between w-full text-xs mb-3 px-1">
-          <span className="font-semibold opacity-80">Peta Sepuluh Jari</span>
-          <Badge small colors={{ bg: 'bg-primary/15', text: 'text-primary' }}>
+        <div className="flex items-center justify-between gap-2 w-full text-xs mb-2.5 px-1">
+          <span className="font-semibold opacity-80 truncate">Peta Sepuluh Jari</span>
+          <Badge small colors={{ bg: 'bg-primary/15', text: 'text-primary' }} className="shrink-0">
             <span ref={hintRef} className="font-mono font-semibold px-1">
               Posisi dasar F & J
             </span>
           </Badge>
         </div>
-        <div className="flex flex-col gap-1.5 items-center">
+
+        <div className="flex flex-col gap-1 sm:gap-1.5 items-center w-full max-w-[600px] mx-auto">
           {KEY_ROWS.map((row, rIdx) => (
-            <div key={rIdx} className="flex gap-1.5 justify-center w-full">
+            <div key={rIdx} className="flex gap-1 sm:gap-1.5 justify-center w-full">
               {row.map((k) => {
                 const isSpace = k === ' ';
                 const isHomeAnchor = k === 'f' || k === 'j';
@@ -95,8 +96,8 @@ export const FingerKeyboard = forwardRef<FingerKeyboardHandle, { showZones?: boo
                     ref={(node) => {
                       if (node) keyEls.current.set(k, node);
                     }}
-                    className={`h-9 rounded-xl flex items-center justify-center font-mono text-xs font-semibold transition-transform duration-75 ${
-                      isSpace ? 'w-52' : 'w-8 sm:w-10'
+                    className={`h-8 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center font-mono text-[10px] sm:text-xs font-semibold transition-transform duration-75 ${
+                      isSpace ? 'w-3/5 max-w-[230px]' : 'flex-1 min-w-0 max-w-[44px]'
                     }`}
                     style={{
                       backgroundColor: 'var(--kk-surface)',

@@ -31,16 +31,18 @@ export function LessonsView({ activeLessonId, progressMap, onStartLesson }: Less
   const ratio = passedCount / LESSONS_CURRICULUM.length;
 
   return (
-    <div className="max-w-4xl mx-auto pb-28">
+    <div className="max-w-4xl mx-auto pb-32 lg:pb-12">
       <Block strongIos insetIos outlineIos className="!my-3">
         <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-          <div>
+          <div className="min-w-0">
             <div className="text-base font-semibold tracking-tight">Kurikulum Mengetik Sepuluh Jari</div>
             <div className="text-xs opacity-60 mt-0.5">
               Dari posisi dasar F & J hingga kecepatan kerja 60+ WPM dengan peta jari otomatis.
             </div>
           </div>
-          <Badge>{passedCount} / {LESSONS_CURRICULUM.length} Lulus</Badge>
+          <Badge colors={{ bg: 'bg-primary', text: 'text-[var(--kk-on-accent)]' }}>
+            {passedCount} / {LESSONS_CURRICULUM.length} Lulus
+          </Badge>
         </div>
         <Progressbar progress={ratio} />
       </Block>
@@ -115,7 +117,7 @@ export function StatsView({
   const maxTrend = Math.max(40, ...recentTrend.map((x) => x.wpm));
 
   return (
-    <div className="max-w-5xl mx-auto pb-28">
+    <div className="max-w-5xl mx-auto pb-32 lg:pb-12">
       <BlockTitle>Ringkasan Performa</BlockTitle>
       <List strongIos insetIos outlineIos className="tabular-nums">
         <ListItem title="Rekor Tertinggi" after={<span className="font-bold text-primary">{bestWpm} WPM</span>} />
@@ -158,10 +160,10 @@ export function StatsView({
       )}
 
       <BlockTitle>Peta Panas Akurasi Tombol</BlockTitle>
-      <Card outlineIos className="!my-2">
-        <div className="flex flex-col items-center gap-1.5">
+      <Card outlineIos className="!my-2 overflow-hidden">
+        <div className="flex flex-col items-center gap-1 sm:gap-1.5 w-full max-w-[460px] mx-auto">
           {HEATMAP_ROWS.map((row, rIdx) => (
-            <div key={rIdx} className="flex gap-1.5 justify-center">
+            <div key={rIdx} className="flex gap-1 sm:gap-1.5 justify-center w-full">
               {row.map((k) => {
                 const st = keyStats[k];
                 let bg = 'var(--kk-surface)';
@@ -186,7 +188,7 @@ export function StatsView({
                   <div
                     key={k}
                     title={tip}
-                    className="w-8 sm:w-9 h-9 rounded-xl flex items-center justify-center font-mono text-xs font-semibold"
+                    className="flex-1 min-w-0 max-w-[40px] h-8 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center font-mono text-[10px] sm:text-xs font-semibold"
                     style={{ backgroundColor: bg, color: fg, border: '1px solid var(--kk-border)' }}
                   >
                     {k.toUpperCase()}

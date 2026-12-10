@@ -37,7 +37,11 @@ export function SettingsPopup({
   onRestart
 }: SettingsPopupProps) {
   return (
-    <Popup opened={opened} onBackdropClick={onClose}>
+    <Popup
+      opened={opened}
+      onBackdropClick={onClose}
+      className="md:max-h-[88dvh] md:max-w-[92vw]"
+    >
       <Page>
         <Navbar
           title="Pengaturan"
@@ -82,7 +86,8 @@ export function SettingsPopup({
           />
           <ListItem
             label
-            title="Mode Hemat Daya (Kurangi Efek Kaca)"
+            title="Mode Hemat Daya"
+            subtitle="Kurangi efek kaca untuk perangkat ringan"
             after={
               <Toggle
                 checked={prefs.perfMode === 'ultra'}
@@ -95,7 +100,8 @@ export function SettingsPopup({
             }
           />
           <ListItem
-            title={`Ukuran Huruf (${prefs.fontSize} px)`}
+            title="Ukuran Huruf"
+            subtitle={`${prefs.fontSize} px`}
             after={
               <Stepper
                 rounded
@@ -107,7 +113,8 @@ export function SettingsPopup({
             }
           />
           <ListItem
-            title={`Durasi Kustom (${prefs.customTimeSec}d)`}
+            title="Durasi Kustom"
+            subtitle={`${prefs.customTimeSec} detik`}
             after={
               <Stepper
                 rounded

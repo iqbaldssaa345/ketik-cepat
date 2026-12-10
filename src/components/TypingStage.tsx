@@ -13,6 +13,7 @@ import type { UserPrefs } from '../storage/db';
 import type { FingerKeyboardHandle } from './FingerKeyboard';
 
 interface TypingStageProps {
+  isActive: boolean;
   sessionId: number;
   words: string[];
   subtitle?: string;
@@ -36,6 +37,7 @@ function formatClock(sec: number): string {
 }
 
 export const TypingStage = memo(function TypingStage({
+  isActive,
   sessionId,
   words,
   subtitle,
@@ -144,12 +146,14 @@ export const TypingStage = memo(function TypingStage({
     const y = state.coordsY[idx];
 
     const lh = state.lineHeightPx;
-    const targetScroll = y >= lh * 1.6 ? y - lh : 0;
+    const caretH = caret.offsetHeight || Math.round(lh * 0.72);
+    const vOffset = Math.max(0, Math.round((lh - caretH) / 2));
+    const targetScroll = y >= lh * 1.55 ? y - lh : 0;
     if (targetScroll !== state.scrollY) {
       state.scrollY = targetScroll;
       track.style.transform = `translate3d(0, ${-targetScroll}px, 0)`;
     }
-    caret.style.transform = `translate3d(${x}px, ${y - state.scrollY + 3}px, 0)`;
+    caret.style.transform = `translate3d(${x}px, ${y - state.scrollY + vOffset}px, 0)`;
   }, []);
 
   const appendWordsToDom = useCallback(
@@ -476,15 +480,18 @@ export const TypingStage = memo(function TypingStage({
   useEffect(() => {
     const vp = viewportRef.current;
     if (!vp) return;
-    const ro = new ResizeObserver(() => {
+    const recalibrate = () => {
       measureAllCoordinates();
       positionCaretFast();
-    });
+    };
+    const ro = new ResizeObserver(recalibrate);
     ro.observe(vp);
+    document.fonts?.ready.then(recalibrate);
     return () => ro.disconnect();
   }, [measureAllCoordinates, positionCaretFast, prefs.fontSize, prefs.fontFamily]);
 
   useEffect(() => {
+    if (!isActive) return;
     const onWindowKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
       const activeTag = document.activeElement?.tagName || '';
@@ -540,7 +547,7 @@ export const TypingStage = memo(function TypingStage({
 
     window.addEventListener('keydown', onWindowKeyDown);
     return () => window.removeEventListener('keydown', onWindowKeyDown);
-  }, [onRequestRestart, processBackspace, processCharacter]);
+  }, [isActive, onRequestRestart, processBackspace, processCharacter]);
 
   const handleMobileInput = (e: React.FormEvent<HTMLInputElement>) => {
     if (rt.current.handledByKeydown) {
@@ -579,8 +586,8 @@ export const TypingStage = memo(function TypingStage({
   return (
     <div className="flex flex-col gap-3.5">
       {/* iOS Tabular Telemetry Header */}
-      <div className="flex items-end justify-between gap-4 px-1">
-        <div className="flex items-baseline gap-6 sm:gap-8 tabular-nums">
+      <div className="flex items-end justify-between flex-wrap gap-3 px-1">
+        <div className="flex items-baseline gap-5 sm:gap-8 tabular-nums">
           <div>
             <span ref={hudTimeRef} className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
               30d
@@ -609,13 +616,13 @@ export const TypingStage = memo(function TypingStage({
           </div>
         </div>
 
-        <div className="kk-recede flex items-center gap-2 flex-wrap justify-end">
+        <div className="kk-recede flex items-center gap-2 flex-wrap justify-end min-w-0">
           <span ref={capsWrapRef} hidden>
             <Badge colors={{ bg: 'bg-red-500', text: 'text-white' }}>CAPS LOCK</Badge>
           </span>
-          {subtitle && <Chip className="hidden md:inline-flex">{subtitle}</Chip>}
+          {subtitle && <Chip className="hidden sm:inline-flex max-w-[260px] truncate">{subtitle}</Chip>}
           {personalBest > 0 && (
-            <Chip outline className="tabular-nums">
+            <Chip outline className="tabular-nums shrink-0">
               PB {personalBest} WPM
             </Chip>
           )}
@@ -625,7 +632,7 @@ export const TypingStage = memo(function TypingStage({
       {/* Authentic Konsta UI v5.6 (2026) Liquid Glass Surface Hosting Isolated Zero-Lag Typing Track */}
       <Glass
         highlight={false}
-        className="rounded-[26px] relative overflow-hidden kk-typing-isolation"
+        className="rounded-[24px] sm:rounded-[26px] relative overflow-hidden kk-typing-isolation w-full"
         onClick={() => inputRef.current?.focus({ preventScroll: true })}
       >
         {/* Top GPU scaleX Progress Hairline */}
@@ -637,7 +644,7 @@ export const TypingStage = memo(function TypingStage({
           />
         </div>
 
-        <div className="p-6 sm:p-8">
+        <div className="p-4 sm:p-7 md:p-8">
           <input
             ref={inputRef}
             type="text"
@@ -660,7 +667,7 @@ export const TypingStage = memo(function TypingStage({
 
       {/* Authentic Konsta UI iOS Rounded Action Buttons */}
       <div className="kk-recede flex items-center justify-between gap-2 flex-wrap px-0.5">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Button rounded small tonal inline onClick={onRequestRestart} className="gap-1.5">
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Ulangi</span>
@@ -670,7 +677,14 @@ export const TypingStage = memo(function TypingStage({
             <span>Teks Baru</span>
           </Button>
           <div ref={finishBtnWrapRef} hidden>
-            <Button rounded small inline onClick={() => finishSession('zen')} className="gap-1.5">
+            <Button
+              rounded
+              small
+              inline
+              colors={{ fillTextIos: 'text-[var(--kk-on-accent)]' }}
+              onClick={() => finishSession('zen')}
+              className="gap-1.5"
+            >
               <Check className="w-3.5 h-3.5" />
               <span>Selesai</span>
             </Button>

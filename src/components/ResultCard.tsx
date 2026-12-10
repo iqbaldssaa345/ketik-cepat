@@ -142,16 +142,19 @@ export function ResultCard({
       className="!mx-0 !my-1"
       header={
         <div className="flex flex-wrap items-center justify-between gap-3 w-full">
-          <div>
-            <div className="text-xs font-medium opacity-60">
+          <div className="min-w-0">
+            <div className="text-xs font-medium opacity-60 truncate">
               {result.modeLabel} · +{xpGained} XP{streakDays > 0 ? ` · Hari ke-${streakDays}` : ''}
             </div>
-            <div className="flex items-center gap-2 mt-0.5">
+            <div className="flex items-center gap-2 mt-0.5 flex-wrap">
               <span className="text-lg font-semibold tracking-tight">
                 {result.reason === 'hardcore' ? 'Sesi Hardcore Terhenti' : 'Ringkasan Sesi'}
               </span>
               {isNewPB && (
-                <Badge className="inline-flex items-center gap-1">
+                <Badge
+                  colors={{ bg: 'bg-primary', text: 'text-[var(--kk-on-accent)]' }}
+                  className="inline-flex items-center gap-1"
+                >
                   <Award className="w-3 h-3" />
                   <span>Rekor Baru</span>
                 </Badge>
@@ -159,8 +162,15 @@ export function ResultCard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Button rounded small inline onClick={onRestart} className="gap-1.5">
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              rounded
+              small
+              inline
+              colors={{ fillTextIos: 'text-[var(--kk-on-accent)]' }}
+              onClick={onRestart}
+              className="gap-1.5"
+            >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Ulangi</span>
             </Button>
@@ -219,7 +229,7 @@ export function ResultCard({
             </div>
           </div>
 
-          <div className="flex-1 min-w-[240px]">
+          <div className="flex-1 min-w-[200px]">
             <List nested className="!my-0">
               <ListItem
                 title="Akurasi & Raw WPM"
