@@ -112,11 +112,11 @@ const NAV_ITEMS: Array<{
   shortcut: string;
   Icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'arena', label: 'Latihan', title: 'KetikKilat', shortcut: 'Alt 1', Icon: Keyboard },
-  { id: 'lessons', label: 'Kurikulum', title: 'Kurikulum', shortcut: 'Alt 2', Icon: GraduationCap },
-  { id: 'themes', label: 'Tema', title: 'Studio Tema', shortcut: 'Ctrl K', Icon: Palette },
-  { id: 'stats', label: 'Statistik', title: 'Statistik', shortcut: 'Alt 4', Icon: BarChart3 }
-];
+    { id: 'arena', label: 'Latihan', title: 'KetikKilat', shortcut: 'Alt 1', Icon: Keyboard },
+    { id: 'lessons', label: 'Kurikulum', title: 'Kurikulum', shortcut: 'Alt 2', Icon: GraduationCap },
+    { id: 'themes', label: 'Tema', title: 'Studio Tema', shortcut: 'Ctrl K', Icon: Palette },
+    { id: 'stats', label: 'Statistik', title: 'Statistik', shortcut: 'Alt 4', Icon: BarChart3 }
+  ];
 
 const ACTIVE_CHIP_COLORS = {
   fillBgIos: 'bg-primary',
@@ -133,7 +133,7 @@ export default function App() {
     try {
       const cached = localStorage.getItem('kk_boot_theme_v2');
       if (cached) return JSON.parse(cached) as KkTheme;
-    } catch {}
+    } catch { }
     return CORE_THEMES[0];
   });
   const [wallpaperUrl, setWallpaperUrl] = useState<string | null>(null);
@@ -480,7 +480,6 @@ export default function App() {
             <Navbar
               className="kk-hide-on-kb kk-recede"
               leftClassName="lg:hidden"
-              rightClassName="ms-auto"
               titleClassName="max-w-[160px] sm:max-w-[300px] truncate"
               subtitleClassName="max-w-[160px] sm:max-w-[300px] truncate"
               title={activeNavMeta.title}
@@ -624,14 +623,10 @@ export default function App() {
                             await ensureTopicsLoaded();
                             setTopicsPopupOpen(true);
                           }}
-                          className="cursor-pointer max-w-[260px] sm:max-w-[380px]"
+                          media={<BookOpen className="w-3.5 h-3.5 text-primary" />}
+                          className="cursor-pointer max-w-[260px] sm:max-w-[380px] truncate"
                         >
-                          <span className="inline-flex items-center gap-1.5 min-w-0">
-                            <BookOpen className="w-3.5 h-3.5 text-primary shrink-0" />
-                            <span className="truncate">
-                              {activeTopic ? activeTopic.title : 'Pilih dari 110 Topik Bacaan'}
-                            </span>
-                          </span>
+                          {activeTopic ? activeTopic.title : 'Pilih dari 110 Topik Bacaan'}
                         </Chip>
                       )}
 
@@ -906,7 +901,7 @@ export default function App() {
         }}
       />
 
-      <Toast position="center" opened={!!toastMsg} className="!bottom-24 lg:!bottom-6">
+      <Toast position="center" opened={!!toastMsg}>
         <div className="text-xs font-medium">{toastMsg}</div>
       </Toast>
     </KonstaApp>
