@@ -253,7 +253,7 @@ export class TypingEngine {
     this.caret.classList.remove('idle');
     document.body.classList.add('is-typing');
 
-    this._timerId = setInterval(() => this._tick(), 200);
+    this._timerId = setInterval(() => this._tick(), 100);
     if (this.ghostWpm > 0 && this.ghostCaret) {
       this.ghostCaret.hidden = false;
       this._runGhostCaret();
@@ -263,17 +263,17 @@ export class TypingEngine {
   _tick() {
     if (this.state !== 'running') return;
     const now = performance.now();
-    const elapsedSec = (now - this.startTime) / 1000;
+    const elapsedSec = Math.max(0, (now - this.startTime) / 1000);
 
     if (this.timerDirection === 'countdown' && this.timeLimitSec > 0) {
-      const rem = Math.max(0, Math.ceil(this.timeLimitSec - elapsedSec));
-      this.onTick({ remaining: rem, elapsed: elapsedSec, ...this.computeStats(elapsedSec) });
       if (elapsedSec >= this.timeLimitSec) {
+        this.onTick({ ...this.computeStats(this.timeLimitSec), remaining: 0, elapsed: this.timeLimitSec });
         this.finish();
         return;
       }
+      this.onTick(this.computeStats(elapsedSec));
     } else {
-      this.onTick({ remaining: Math.floor(elapsedSec), elapsed: elapsedSec, ...this.computeStats(elapsedSec) });
+      this.onTick(this.computeStats(elapsedSec));
     }
 
     const wholeSec = Math.floor(elapsedSec);
@@ -357,7 +357,12 @@ export class TypingEngine {
     this.scheduleCaret();
     this._emitNextChar();
 
-    const elapsedSec = Math.max(0.1, (now - this.startTime) / 1000);
+    const elapsedSec = Math.max(0, (now - this.startTime) / 1000);
+    if (this.timerDirection === 'countdown' && this.timeLimitSec > 0 && elapsedSec >= this.timeLimitSec) {
+      this.onProgress({ ...this.computeStats(this.timeLimitSec), remaining: 0, elapsed: this.timeLimitSec });
+      this.finish();
+      return;
+    }
     this.onProgress(this.computeStats(elapsedSec));
 
     const continuousMode = this.mode === 'time' || this.mode === 'zen' || (this.timerDirection === 'countdown' && this.mode !== 'words');
@@ -469,7 +474,12 @@ export class TypingEngine {
 
     this.scheduleCaret();
     this._emitNextChar();
-    const elapsedSec = Math.max(0.1, (performance.now() - this.startTime) / 1000);
+    const elapsedSec = Math.max(0, (performance.now() - this.startTime) / 1000);
+    if (this.timerDirection === 'countdown' && this.timeLimitSec > 0 && elapsedSec >= this.timeLimitSec) {
+      this.onProgress({ ...this.computeStats(this.timeLimitSec), remaining: 0, elapsed: this.timeLimitSec });
+      this.finish();
+      return;
+    }
     this.onProgress(this.computeStats(elapsedSec));
   }
 
@@ -537,7 +547,20 @@ export class TypingEngine {
     const totalTyped = Math.max(1, this.correctChars + this.incorrectChars);
     const raw = Math.max(0, Math.round((totalTyped / 5) / mins));
     const acc = Math.min(100, Math.max(0, Math.round((this.correctChars / totalTyped) * 100)));
-    return { wpm, raw, acc, combo: this.combo, wordIdx: this.wordIdx, totalWords: this.words.length };
+    const rem = this.timerDirection === 'countdown' && this.timeLimitSec > 0
+      ? Math.max(0, Math.ceil(this.timeLimitSec - elapsedSec))
+      : Math.floor(elapsedSec);
+    return {
+      wpm,
+      raw,
+      acc,
+      combo: this.combo,
+      maxCombo: this.maxCombo,
+      wordIdx: this.wordIdx,
+      totalWords: this.words.length,
+      elapsed: elapsedSec,
+      remaining: rem
+    };
   }
 
   stopTimers() {

@@ -19,9 +19,9 @@ const SUB_MODES = {
   custom: ['edit']
 };
 
-function formatTimeHud(sec) {
+function formatTimeHud(sec, padMinutes = false) {
   const s = Math.max(0, Math.round(Number(sec) || 0));
-  if (s >= 60) {
+  if (padMinutes || s >= 60) {
     const m = Math.floor(s / 60);
     const rem = s % 60;
     return `${m}:${String(rem).padStart(2, '0')}`;
@@ -307,24 +307,90 @@ async function startNewTest(isBoot = false, pickNewTopic = false) {
   if (!isBoot) engine.focus();
 }
 
+let lastStreakVal = 0;
+let lastStreakTier = 0;
+let lastStreakMilestone = 0;
+const STREAK_LABELS = ['STREAK', 'HANGAT', 'MEMBARA', 'BLAZE', 'LEGENDA'];
+
+function updateStreakVisuals(combo, reset = false) {
+  const card = $('hud-streak-card');
+  const lbl = $('hud-streak-lbl');
+  const typingCard = $('typing-card');
+  if (!card) return;
+
+  if (reset) {
+    lastStreakVal = 0;
+    lastStreakTier = 0;
+    lastStreakMilestone = 0;
+    card.dataset.streakTier = '0';
+    card.classList.remove('streak-pop', 'streak-break');
+    if (lbl) lbl.textContent = 'STREAK';
+    if (typingCard) typingCard.removeAttribute('data-fire');
+    return;
+  }
+
+  const tier = combo >= 100 ? 4 : combo >= 50 ? 3 : combo >= 25 ? 2 : combo >= 10 ? 1 : 0;
+  if (tier !== lastStreakTier) {
+    lastStreakTier = tier;
+    card.dataset.streakTier = String(tier);
+    if (lbl) lbl.textContent = STREAK_LABELS[tier];
+    if (typingCard) {
+      if (tier >= 4) typingCard.dataset.fire = '3';
+      else if (tier === 3) typingCard.dataset.fire = '2';
+      else if (tier === 2) typingCard.dataset.fire = '1';
+      else typingCard.removeAttribute('data-fire');
+    }
+  }
+
+  if (combo === 0) {
+    if (lastStreakVal >= 15) {
+      card.classList.remove('streak-break');
+      void card.offsetWidth;
+      card.classList.add('streak-break');
+      setTimeout(() => card.classList.remove('streak-break'), 280);
+    }
+    lastStreakMilestone = 0;
+  } else if (combo >= 25 && combo > lastStreakMilestone && (combo === 25 || combo % 50 === 0)) {
+    lastStreakMilestone = combo;
+    card.classList.remove('streak-pop');
+    void card.offsetWidth;
+    card.classList.add('streak-pop');
+    showToast(`🔥 Streak ${combo} — ${STREAK_LABELS[tier]}!`);
+  }
+
+  lastStreakVal = combo;
+}
+
+function setTextIfChanged(el, text) {
+  if (el && el.textContent !== text) el.textContent = text;
+}
+
 function resetHudDisplay() {
   const { dir, limit } = getEffectiveTimerConfig();
+  const timerCard = $('hud-timer-card');
+  if (timerCard) timerCard.classList.remove('is-urgent');
+
   if (dir === 'countdown') {
-    $('hud-timer').textContent = formatTimeHud(limit);
-    $('hud-timer-lbl').textContent = limit >= 60 ? 'MUNDUR' : 'DETIK (MUNDUR)';
+    setTextIfChanged($('hud-timer'), formatTimeHud(limit, limit >= 60));
+    if (prefs.mode === 'words') {
+      setTextIfChanged($('hud-timer-lbl'), `KATA 0/${prefs.subMode}`);
+    } else {
+      setTextIfChanged($('hud-timer-lbl'), limit >= 60 ? 'MUNDUR' : 'DETIK (MUNDUR)');
+    }
   } else if (dir === 'free') {
-    $('hud-timer').textContent = '∞';
-    $('hud-timer-lbl').textContent = 'BEBAS';
+    setTextIfChanged($('hud-timer'), '∞');
+    setTextIfChanged($('hud-timer-lbl'), 'BEBAS');
   } else if (prefs.mode === 'words') {
-    $('hud-timer').textContent = `0/${prefs.subMode}`;
-    $('hud-timer-lbl').textContent = 'KATA (MAJU)';
+    setTextIfChanged($('hud-timer'), `0/${prefs.subMode}`);
+    setTextIfChanged($('hud-timer-lbl'), 'KATA (MAJU)');
   } else {
-    $('hud-timer').textContent = '0s';
-    $('hud-timer-lbl').textContent = 'MAJU';
+    setTextIfChanged($('hud-timer'), '0s');
+    setTextIfChanged($('hud-timer-lbl'), 'MAJU');
   }
-  $('hud-wpm').textContent = '0';
-  $('hud-acc').textContent = '100%';
-  $('hud-combo').textContent = '0';
+  setTextIfChanged($('hud-wpm'), '0');
+  setTextIfChanged($('hud-acc'), '100%');
+  setTextIfChanged($('hud-combo'), '0');
+  updateStreakVisuals(0, true);
   const fill = $('progress-fill');
   if (fill) fill.style.transform = 'scaleX(0)';
   const tier = $('tier-badge');
@@ -344,35 +410,51 @@ function getSpeedTier(wpm) {
 
 function updateHud(st) {
   const { dir, limit } = getEffectiveTimerConfig();
+  const timerCard = $('hud-timer-card');
   let pct = 0;
   if (dir === 'countdown') {
-    $('hud-timer').textContent = formatTimeHud(st.remaining ?? limit);
+    const rem = st.remaining ?? limit;
+    setTextIfChanged($('hud-timer'), formatTimeHud(rem, limit >= 60));
+    if (prefs.mode === 'words') {
+      const total = st.totalWords ?? prefs.subMode;
+      const done = st.wordIdx ?? 0;
+      setTextIfChanged($('hud-timer-lbl'), `KATA ${done}/${total}`);
+    }
+    if (timerCard) timerCard.classList.toggle('is-urgent', engine.state === 'running' && rem > 0 && rem <= 5);
     pct = Math.min(1, Math.max(0, (st.elapsed ?? 0) / Math.max(1, limit)));
   } else if (dir === 'free') {
-    $('hud-timer').textContent = st.elapsed ? formatTimeHud(Math.floor(st.elapsed)) : '∞';
+    if (timerCard) timerCard.classList.remove('is-urgent');
+    const elSec = Math.floor(st.elapsed ?? 0);
+    setTextIfChanged($('hud-timer'), elSec > 0 ? (elSec >= 60 ? formatTimeHud(elSec, true) : `${elSec}s`) : '∞');
     const total = st.totalWords || 1;
     pct = prefs.mode === 'zen' || prefs.mode === 'time' ? 0.35 : Math.min(1, (st.wordIdx ?? 0) / total);
   } else if (prefs.mode === 'words') {
+    if (timerCard) timerCard.classList.remove('is-urgent');
     const total = st.totalWords ?? prefs.subMode;
     const done = st.wordIdx ?? 0;
-    $('hud-timer').textContent = `${done}/${total}`;
+    setTextIfChanged($('hud-timer'), `${done}/${total}`);
     pct = Math.min(1, Math.max(0, done / Math.max(1, total)));
   } else {
-    $('hud-timer').textContent = formatTimeHud(Math.floor(st.elapsed ?? 0));
+    if (timerCard) timerCard.classList.remove('is-urgent');
+    const elSec = Math.floor(st.elapsed ?? 0);
+    setTextIfChanged($('hud-timer'), elSec >= 60 ? formatTimeHud(elSec, true) : `${elSec}s`);
     const total = st.totalWords || 1;
     pct = prefs.mode === 'time' ? 0.35 : Math.min(1, (st.wordIdx ?? 0) / total);
   }
   const wpm = st.wpm ?? 0;
-  $('hud-wpm').textContent = wpm;
-  $('hud-acc').textContent = `${st.acc ?? 100}%`;
-  $('hud-combo').textContent = st.combo ?? 0;
+  const combo = st.combo ?? 0;
+  setTextIfChanged($('hud-wpm'), String(wpm));
+  setTextIfChanged($('hud-acc'), `${st.acc ?? 100}%`);
+  setTextIfChanged($('hud-combo'), String(combo));
+  updateStreakVisuals(combo);
   const fill = $('progress-fill');
   if (fill) fill.style.transform = `scaleX(${pct.toFixed(3)})`;
   const tier = $('tier-badge');
   if (tier) {
-    tier.textContent = prefs.targetWpm > 0
+    const nextTier = prefs.targetWpm > 0
       ? (wpm >= prefs.targetWpm ? `🎯 ${wpm}/${prefs.targetWpm} ✓` : `🎯 ${wpm}/${prefs.targetWpm} WPM`)
       : getSpeedTier(wpm);
+    setTextIfChanged(tier, nextTier);
   }
 }
 
@@ -392,6 +474,8 @@ function getModeLabel() {
 }
 
 async function handleTestComplete(result) {
+  $('hud-timer-card')?.classList.remove('is-urgent');
+  $('typing-card')?.removeAttribute('data-fire');
   if (prefs.soundEnabled && soundMod) {
     soundMod.playCompleteChime(prefs.soundVolume);
   }
