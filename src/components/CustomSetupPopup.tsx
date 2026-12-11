@@ -3,10 +3,10 @@ import {
   Block,
   BlockFooter,
   BlockTitle,
+  Button,
   Chip,
   Link,
   List,
-  ListButton,
   ListInput,
   ListItem,
   Navbar,
@@ -186,20 +186,20 @@ export function CustomSetupPopup({
       <Page>
         <Navbar
           title={MODE_TITLES[activeMode] || 'Pengaturan Waktu'}
+          left={
+            <Link component="button" onClick={onClose}>
+              Batal
+            </Link>
+          }
           right={
-            <div className="flex items-center gap-3">
-              <Link component="button" onClick={onClose}>
-                Batal
-              </Link>
-              <Link component="button" className="font-semibold" onClick={handleConfirm}>
-                Terapkan
-              </Link>
-            </div>
+            <Link component="button" className="font-semibold" onClick={handleConfirm}>
+              Terapkan
+            </Link>
           }
         />
 
         <BlockTitle>Jenis Pengatur Waktu</BlockTitle>
-        <Block className="!my-2">
+        <Block>
           <Segmented strong rounded>
             <SegmentedButton active={dir === 'countdown'} onClick={() => setDir('countdown')}>
               Hitung Mundur
@@ -212,7 +212,7 @@ export function CustomSetupPopup({
             </SegmentedButton>
           </Segmented>
         </Block>
-        <BlockFooter className="px-8">
+        <BlockFooter>
           {dir === 'countdown'
             ? 'Menghitung mundur menuju 0 detik. Pada mode Bacaan/Kode/Kustom, teks otomatis bersambung jika selesai sebelum waktu habis.'
             : dir === 'countup'
@@ -223,8 +223,8 @@ export function CustomSetupPopup({
         {dir === 'countdown' && (
           <>
             <BlockTitle>Durasi Hitung Mundur</BlockTitle>
-            <Block className="!my-2">
-              <div className="flex flex-wrap gap-1.5 mb-3">
+            <Block className="!mb-4">
+              <div className="flex flex-wrap gap-2 mb-3">
                 {PRESET_DURATIONS.map((p) => {
                   const active = resolvedSeconds === p.sec;
                   return (
@@ -251,7 +251,7 @@ export function CustomSetupPopup({
               </Segmented>
             </Block>
 
-            <List strongIos insetIos outlineIos>
+            <List strongIos insetIos outlineIos className="!mt-4">
               <ListInput
                 label={unit === 'min' ? 'Durasi (1 – 60 menit)' : 'Durasi (5 – 3600 detik)'}
                 type="number"
@@ -292,8 +292,8 @@ export function CustomSetupPopup({
         {activeMode === 'words' && (
           <>
             <BlockTitle>Jumlah Kata Kustom</BlockTitle>
-            <Block className="!my-2">
-              <div className="flex flex-wrap gap-1.5">
+            <Block className="!mb-4">
+              <div className="flex flex-wrap gap-2">
                 {WORD_PRESETS.map((cnt) => {
                   const active = resolvedWords === cnt;
                   return (
@@ -310,7 +310,7 @@ export function CustomSetupPopup({
                 })}
               </div>
             </Block>
-            <List strongIos insetIos outlineIos>
+            <List strongIos insetIos outlineIos className="!mt-4">
               <ListInput
                 label="Jumlah Kata (5 – 1000)"
                 type="number"
@@ -325,8 +325,8 @@ export function CustomSetupPopup({
         )}
 
         <BlockTitle>Target Kecepatan (Opsional)</BlockTitle>
-        <Block className="!my-2">
-          <div className="flex flex-wrap gap-1.5">
+        <Block className="!mb-4">
+          <div className="flex flex-wrap gap-2">
             {TARGET_WPM_PRESETS.map((val) => {
               const active = resolvedTargetWpm === val;
               return (
@@ -343,7 +343,7 @@ export function CustomSetupPopup({
             })}
           </div>
         </Block>
-        <List strongIos insetIos outlineIos>
+        <List strongIos insetIos outlineIos className="!mt-4">
           <ListInput
             label="Target WPM Bebas (0 = mati, maks 250)"
             type="number"
@@ -387,15 +387,15 @@ export function CustomSetupPopup({
           </>
         )}
 
-        <List strongIos insetIos outlineIos className="pb-12">
-          <ListButton onClick={handleConfirm}>
+        <Block className="pb-6">
+          <Button large rounded colors={ACTIVE_CHIP_COLORS} onClick={handleConfirm}>
             {dir === 'countdown'
               ? `Mulai Hitung Mundur ${formatDurationCompact(resolvedSeconds)}`
               : dir === 'countup'
               ? 'Mulai Mode Hitung Maju'
               : 'Mulai Mode Bebas Waktu'}
-          </ListButton>
-        </List>
+          </Button>
+        </Block>
       </Page>
     </Popup>
   );

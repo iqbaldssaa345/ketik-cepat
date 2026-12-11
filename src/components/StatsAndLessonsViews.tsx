@@ -137,7 +137,7 @@ export function StatsView({
       {recentTrend.length > 1 && (
         <>
           <BlockTitle>Tren Kecepatan ({recentTrend.length} Sesi Terakhir)</BlockTitle>
-          <Card outlineIos className="!my-2">
+          <Card outlineIos>
             <svg viewBox="0 0 640 130" className="w-full h-32 block" preserveAspectRatio="none">
               <line x1="16" y1="112" x2="624" y2="112" stroke="var(--kk-border)" />
               <path
@@ -160,7 +160,7 @@ export function StatsView({
       )}
 
       <BlockTitle>Peta Panas Akurasi Tombol</BlockTitle>
-      <Card outlineIos className="!my-2 overflow-hidden">
+      <Card outlineIos className="overflow-hidden">
         <div className="flex flex-col items-center gap-1 sm:gap-1.5 w-full max-w-[460px] mx-auto">
           {HEATMAP_ROWS.map((row, rIdx) => (
             <div key={rIdx} className="flex gap-1 sm:gap-1.5 justify-center w-full">

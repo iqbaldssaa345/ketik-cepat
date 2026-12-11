@@ -142,7 +142,7 @@ export function SettingsPopup({
         </List>
 
         <BlockTitle>Tipografi, Kursor & Arah Waktu</BlockTitle>
-        <Block className="!my-2 flex flex-col gap-3">
+        <Block className="flex flex-col gap-3">
           <Segmented strong rounded>
             {(['mono', 'sans', 'serif'] as const).map((f) => (
               <SegmentedButton
@@ -184,7 +184,7 @@ export function SettingsPopup({
         </Block>
 
         <BlockTitle>Suara Switch Mekanikal</BlockTitle>
-        <Block className="!my-2">
+        <Block className="!mb-4">
           <Segmented strong rounded>
             {(['thock', 'tactile', 'clicky', 'soft'] as const).map((sp) => (
               <SegmentedButton
@@ -200,7 +200,7 @@ export function SettingsPopup({
             ))}
           </Segmented>
         </Block>
-        <List strongIos insetIos outlineIos>
+        <List strongIos insetIos outlineIos className="!mt-4">
           <ListItem
             title="Volume Suara Ketikan"
             after={<span className="tabular-nums text-xs">{Math.round(prefs.soundVolume * 100)}%</span>}
@@ -221,7 +221,7 @@ export function SettingsPopup({
         </List>
 
         <BlockTitle>Teks Latihan Kustom</BlockTitle>
-        <List strongIos insetIos outlineIos className="pb-12">
+        <List strongIos insetIos outlineIos>
           <ListInput
             label="Paragraf Kustom"
             type="textarea"
@@ -233,6 +233,7 @@ export function SettingsPopup({
           />
           <ListButton onClick={onApplyCustomText}>Mulai Latihan dengan Teks Ini</ListButton>
         </List>
+        <div className="h-6" />
       </Page>
     </Popup>
   );

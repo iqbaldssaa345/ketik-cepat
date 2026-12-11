@@ -89,7 +89,7 @@ export function TopicsPopup({
           </div>
         </Block>
 
-        <List strongIos insetIos outlineIos className="pb-12">
+        <List strongIos insetIos outlineIos>
           {filtered.slice(0, 60).map((topic) => (
             <ListItem
               key={topic.id}
@@ -102,6 +102,7 @@ export function TopicsPopup({
             />
           ))}
         </List>
+        <div className="h-6" />
       </Page>
     </Popup>
   );
