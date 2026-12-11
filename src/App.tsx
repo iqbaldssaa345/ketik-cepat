@@ -23,9 +23,11 @@ import {
   BookOpen,
   Clock,
   FileEdit,
+  Flame,
   GraduationCap,
   Keyboard,
   Palette,
+  Pencil,
   SlidersHorizontal,
   Volume2,
   VolumeX
@@ -325,7 +327,7 @@ export default function App() {
       case 'code':
         return `Kode ${String(prefs.subMode).toUpperCase()} · ${dirSuffix}`;
       case 'zen':
-        return 'Mode Zen';
+        return `Mode Zen · ${dirSuffix}`;
       case 'custom':
         return `Teks Kustom · ${dirSuffix}`;
     }
@@ -390,6 +392,7 @@ export default function App() {
     else if (mode === 'code')
       patch.subMode = CODE_OPTIONS.includes(String(prefs.subMode)) ? prefs.subMode : 'typescript';
     else if (mode === 'lessons') patch.showKeyboard = true;
+    else if (mode === 'zen') patch.timerDirection = 'free';
     else if (mode === 'topics') ensureTopicsLoaded();
     updatePrefs(patch);
     setLastResult(null);
@@ -476,7 +479,10 @@ export default function App() {
                 </div>
                 <Progressbar progress={dailyGoalPct} />
                 <div className="flex items-center justify-between text-[11px] opacity-60 mt-1.5 tabular-nums">
-                  <span>{profile.streakDays} hari beruntun</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Flame className="w-3.5 h-3.5 text-amber-400" />
+                    <span>{profile.streakDays} hari</span>
+                  </span>
                   <span>{profile.xp} XP</span>
                 </div>
               </div>
@@ -633,9 +639,11 @@ export default function App() {
                                 colors={isCustomCountdown ? ACTIVE_CHIP_COLORS : undefined}
                               >
                                 <span className="inline-flex items-center gap-1">
-                                  <Clock className="w-3 h-3" />
+                                  <Pencil className="w-3 h-3" />
                                   <span>
-                                    {isCustomCountdown ? `${formatDurationCompact(cur)} · Kustom` : 'Kustom'}
+                                    {isCustomCountdown
+                                      ? `Edit (${formatDurationCompact(cur)})`
+                                      : 'Edit Waktu'}
                                   </span>
                                 </span>
                               </Chip>
@@ -787,8 +795,8 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Universal Timer Bar: Lengkap di Kata, Bacaan, Kode & Ekstra */}
-                  {prefs.mode !== 'time' && prefs.mode !== 'zen' && (
+                  {/* Universal Timer Bar: Lengkap di Kata, Bacaan, Kode & seluruh Ekstra (termasuk Zen) */}
+                  {prefs.mode !== 'time' && (
                     <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                       {prefs.mode === 'custom' && (
                         <Chip
@@ -860,8 +868,8 @@ export default function App() {
                               <Clock className="w-3 h-3" />
                               <span>
                                 {isCustomDur
-                                  ? `${formatDurationCompact(prefs.customTimeSec)} · Kustom`
-                                  : 'Kustom'}
+                                  ? `Edit (${formatDurationCompact(prefs.customTimeSec)})`
+                                  : 'Edit Waktu'}
                               </span>
                             </span>
                           </Chip>
@@ -893,6 +901,7 @@ export default function App() {
                     personalBest={pbs[modeKey] || 0}
                     prefs={prefs}
                     keyboardRef={keyboardRef}
+                    onEditTime={() => setCustomPopupOpen(true)}
                     onComplete={handleSessionComplete}
                     onRequestRestart={restartArena}
                     onRequestNewText={nextRandomPassage}

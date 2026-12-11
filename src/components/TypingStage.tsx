@@ -1,7 +1,7 @@
 // Zero-Lag Imperative Typing Stage inside Authentic Konsta UI iOS Card
 import React, { memo, useCallback, useEffect, useRef } from 'react';
 import { Badge, Button, Chip, Glass } from 'konsta/react';
-import { Check, RotateCcw, Shuffle } from 'lucide-react';
+import { Check, Flame, Pencil, RotateCcw, Shuffle } from 'lucide-react';
 import {
   KeyAggregateStat,
   SecondSample,
@@ -22,6 +22,7 @@ interface TypingStageProps {
   personalBest: number;
   prefs: UserPrefs;
   keyboardRef: React.RefObject<FingerKeyboardHandle | null>;
+  onEditTime: () => void;
   onComplete: (result: SessionResult) => void;
   onRequestRestart: () => void;
   onRequestNewText: () => void;
@@ -46,6 +47,7 @@ export const TypingStage = memo(function TypingStage({
   personalBest,
   prefs,
   keyboardRef,
+  onEditTime,
   onComplete,
   onRequestRestart,
   onRequestNewText,
@@ -61,6 +63,9 @@ export const TypingStage = memo(function TypingStage({
   const hudTimeLabelRef = useRef<HTMLSpanElement>(null);
   const hudWpmRef = useRef<HTMLSpanElement>(null);
   const hudAccRef = useRef<HTMLSpanElement>(null);
+  const hudStreakWrapRef = useRef<HTMLDivElement>(null);
+  const hudStreakValRef = useRef<HTMLSpanElement>(null);
+  const hudStreakLblRef = useRef<HTMLSpanElement>(null);
   const capsWrapRef = useRef<HTMLSpanElement>(null);
   const finishBtnWrapRef = useRef<HTMLDivElement>(null);
 
@@ -98,7 +103,6 @@ export const TypingStage = memo(function TypingStage({
 
   const effectiveDir = useCallback((): { dir: TimerDirection; limitSec: number } => {
     const p = prefsRef.current;
-    if (p.mode === 'zen') return { dir: 'free', limitSec: 0 };
     const dir = p.timerDirection || 'countdown';
     const limitSec = p.mode === 'time' ? Number(p.subMode) || 30 : p.customTimeSec || 60;
     return { dir, limitSec: Math.max(5, limitSec) };
@@ -234,6 +238,31 @@ export const TypingStage = memo(function TypingStage({
     return { wpm, raw, acc, elapsedSec };
   }, []);
 
+  const syncStreakDom = useCallback((combo: number) => {
+    const valEl = hudStreakValRef.current;
+    const lblEl = hudStreakLblRef.current;
+    const wrapEl = hudStreakWrapRef.current;
+    if (!valEl || !lblEl || !wrapEl) return;
+
+    valEl.textContent = String(combo);
+    if (combo >= 100) {
+      wrapEl.style.color = '#38bdf8';
+      lblEl.textContent = 'LEGENDA';
+    } else if (combo >= 50) {
+      wrapEl.style.color = '#ff453a';
+      lblEl.textContent = 'API';
+    } else if (combo >= 25) {
+      wrapEl.style.color = '#ff9f0a';
+      lblEl.textContent = 'MEMBARA';
+    } else if (combo >= 10) {
+      wrapEl.style.color = '#ffd60a';
+      lblEl.textContent = 'HANGAT';
+    } else {
+      wrapEl.style.color = 'var(--kk-sub)';
+      lblEl.textContent = 'STREAK';
+    }
+  }, []);
+
   const syncHudDom = useCallback(
     (nowTs: number) => {
       const state = rt.current;
@@ -256,6 +285,7 @@ export const TypingStage = memo(function TypingStage({
       }
       if (hudWpmRef.current) hudWpmRef.current.textContent = String(wpm);
       if (hudAccRef.current) hudAccRef.current.textContent = `${acc}%`;
+      syncStreakDom(state.combo);
 
       if (progressFillRef.current) {
         const pct =
@@ -265,7 +295,7 @@ export const TypingStage = memo(function TypingStage({
         progressFillRef.current.style.transform = `scaleX(${pct.toFixed(3)})`;
       }
     },
-    [computeLiveMetrics, effectiveDir]
+    [computeLiveMetrics, effectiveDir, syncStreakDom]
   );
 
   const finishSession = useCallback(
@@ -384,6 +414,7 @@ export const TypingStage = memo(function TypingStage({
       if (prefsRef.current.soundEnabled) {
         soundSynth.playKey(ok, prefsRef.current.soundProfile, prefsRef.current.soundVolume);
       }
+      syncStreakDom(state.combo);
       keyboardRef.current?.flashKey(typedChar);
 
       if (!ok && prefsRef.current.hardcore) {
@@ -414,7 +445,7 @@ export const TypingStage = memo(function TypingStage({
         finishSession('complete', nowTs);
       }
     },
-    [appendWordsToDom, computeLiveMetrics, effectiveDir, finishSession, keyboardRef, onNeedMoreWords, positionCaretFast, syncHudDom]
+    [appendWordsToDom, computeLiveMetrics, effectiveDir, finishSession, keyboardRef, onNeedMoreWords, positionCaretFast, syncHudDom, syncStreakDom]
   );
 
   const processBackspace = useCallback(
@@ -595,10 +626,18 @@ export const TypingStage = memo(function TypingStage({
     <div className="flex flex-col gap-3.5">
       {/* iOS Tabular Telemetry Header */}
       <div className="flex items-end justify-between flex-wrap gap-3 px-1">
-        <div className="flex items-baseline gap-5 sm:gap-8 tabular-nums">
-          <div>
-            <span ref={hudTimeRef} className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
-              30d
+        <div className="flex items-baseline gap-5 sm:gap-7 tabular-nums">
+          <button
+            type="button"
+            onClick={onEditTime}
+            title="Klik untuk atur / edit waktu"
+            className="text-left group cursor-pointer rounded-xl px-1.5 -mx-1.5 py-0.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          >
+            <span className="inline-flex items-baseline gap-1.5">
+              <span ref={hudTimeRef} className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
+                30d
+              </span>
+              <Pencil className="w-3.5 h-3.5 text-primary opacity-60 group-hover:opacity-100 transition-opacity" />
             </span>
             <span
               ref={hudTimeLabelRef}
@@ -606,7 +645,7 @@ export const TypingStage = memo(function TypingStage({
             >
               Waktu
             </span>
-          </div>
+          </button>
 
           <div>
             <span ref={hudWpmRef} className="text-2xl sm:text-3xl font-semibold tracking-tight">
@@ -623,6 +662,21 @@ export const TypingStage = memo(function TypingStage({
             </span>
             <span className="block text-[11px] font-medium uppercase tracking-wider mt-0.5 opacity-60">
               Akurasi
+            </span>
+          </div>
+
+          <div ref={hudStreakWrapRef} style={{ color: 'var(--kk-sub)' }}>
+            <span className="inline-flex items-center gap-1">
+              <Flame className="w-5 h-5 sm:w-6 sm:h-6" />
+              <span ref={hudStreakValRef} className="text-2xl sm:text-3xl font-semibold tracking-tight">
+                0
+              </span>
+            </span>
+            <span
+              ref={hudStreakLblRef}
+              className="block text-[11px] font-medium uppercase tracking-wider mt-0.5 opacity-80"
+            >
+              STREAK
             </span>
           </div>
         </div>

@@ -1,12 +1,10 @@
-/* KetikKilat Konsta UI React Service Worker — Network-First App Shell + Offline Cache */
-const CACHE_NAME = 'ketikkilat-konsta-v2.1.0';
+/* KetikKilat Konsta UI React Service Worker — Network-First App Shell + Cache-Busted Hashed Assets */
+const CACHE_NAME = 'ketikkilat-konsta-v2.2.0';
 const CORE_SHELL = [
   './',
   './index.html',
   './ketik.html',
   './manifest.json',
-  './assets/kk-app.css',
-  './assets/kk-app.js',
   './assets/icon.svg',
   './assets/icon-192.png'
 ];
