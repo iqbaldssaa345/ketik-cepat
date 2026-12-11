@@ -21,6 +21,8 @@ import {
 import {
   BarChart3,
   BookOpen,
+  Clock,
+  FileEdit,
   GraduationCap,
   Keyboard,
   Palette,
@@ -73,6 +75,7 @@ import { ThemeStudioView } from './components/ThemeStudioView';
 import { LessonsView, StatsView } from './components/StatsAndLessonsViews';
 import { SettingsPopup } from './components/SettingsPopup';
 import { TopicsPopup } from './components/TopicsPopup';
+import { CustomSetupPopup, formatDurationCompact } from './components/CustomSetupPopup';
 
 type MainTab = 'arena' | 'lessons' | 'themes' | 'stats';
 type SegmentGroup = 'time' | 'words' | 'topics' | 'code' | 'extra';
@@ -159,6 +162,8 @@ export default function App() {
   const [topicsPopupOpen, setTopicsPopupOpen] = useState(false);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [customPopupOpen, setCustomPopupOpen] = useState(false);
+  const [customPopupFocus, setCustomPopupFocus] = useState<'custom' | 'time'>('custom');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number>(0);
   const keyboardRef = useRef<FingerKeyboardHandle>(null);
@@ -224,6 +229,7 @@ export default function App() {
         e.preventDefault();
         setSettingsOpen(false);
         setTopicsPopupOpen(false);
+        setCustomPopupOpen(false);
         setActiveTab((prev) => (prev === 'themes' ? 'arena' : 'themes'));
       } else if ((e.ctrlKey || e.metaKey) && e.key === ',') {
         e.preventDefault();
@@ -285,12 +291,16 @@ export default function App() {
     sessionId
   ]);
 
-  const modeKey = `${prefs.mode}:${prefs.subMode}:${prefs.lang}`;
+  const modeKey =
+    prefs.mode === 'custom'
+      ? `custom:${prefs.timerDirection}:${prefs.timerDirection === 'countdown' ? prefs.customTimeSec : 0}`
+      : `${prefs.mode}:${prefs.subMode}:${prefs.lang}`;
+
   const modeLabel = useMemo(() => {
     const langCode = prefs.lang.toUpperCase();
     switch (prefs.mode) {
       case 'time':
-        return `Waktu ${prefs.subMode}d · ${langCode}`;
+        return `Waktu ${formatDurationCompact(Number(prefs.subMode) || 30)} · ${langCode}`;
       case 'words':
         return `${prefs.subMode} Kata · ${langCode}`;
       case 'lessons':
@@ -308,9 +318,11 @@ export default function App() {
       case 'zen':
         return 'Mode Zen';
       case 'custom':
-        return 'Teks Kustom';
+        if (prefs.timerDirection === 'countup') return 'Teks Kustom · Stopwatch';
+        if (prefs.timerDirection === 'free') return 'Teks Kustom · Bebas';
+        return `Teks Kustom · ${formatDurationCompact(prefs.customTimeSec)}`;
     }
-  }, [activeTopic, prefs.lang, prefs.lessonId, prefs.mode, prefs.subMode]);
+  }, [activeTopic, prefs.customTimeSec, prefs.lang, prefs.lessonId, prefs.mode, prefs.subMode, prefs.timerDirection]);
 
   const restartArena = useCallback(() => {
     setLastResult(null);
@@ -385,7 +397,7 @@ export default function App() {
   const activeNavMeta = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
   const dailyGoalPct = Math.min(1, profile.todayTests / Math.max(1, profile.dailyGoalTests));
   const arenaInputActive =
-    activeTab === 'arena' && !settingsOpen && !topicsPopupOpen && !lastResult;
+    activeTab === 'arena' && !settingsOpen && !topicsPopupOpen && !customPopupOpen && !lastResult;
 
   return (
     <KonstaApp
@@ -560,24 +572,47 @@ export default function App() {
                   {/* Contextual Sub-Options & Modifiers */}
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {prefs.mode === 'time' &&
-                        TIME_OPTIONS.map((sec) => {
-                          const active = Number(prefs.subMode) === sec;
-                          return (
-                            <Chip
-                              key={sec}
-                              outline={!active}
-                              onClick={() => {
-                                updatePrefs({ subMode: sec });
-                                restartArena();
-                              }}
-                              className="cursor-pointer tabular-nums"
-                              colors={active ? ACTIVE_CHIP_COLORS : undefined}
-                            >
-                              {sec}d
-                            </Chip>
-                          );
-                        })}
+                      {prefs.mode === 'time' && (
+                        <>
+                          {TIME_OPTIONS.map((sec) => {
+                            const active = Number(prefs.subMode) === sec;
+                            return (
+                              <Chip
+                                key={sec}
+                                outline={!active}
+                                onClick={() => {
+                                  updatePrefs({ subMode: sec });
+                                  restartArena();
+                                }}
+                                className="cursor-pointer tabular-nums"
+                                colors={active ? ACTIVE_CHIP_COLORS : undefined}
+                              >
+                                {formatDurationCompact(sec)}
+                              </Chip>
+                            );
+                          })}
+                          {(() => {
+                            const cur = Number(prefs.subMode) || 30;
+                            const isCustomTime = !TIME_OPTIONS.includes(cur);
+                            return (
+                              <Chip
+                                outline={!isCustomTime}
+                                onClick={() => {
+                                  setCustomPopupFocus('time');
+                                  setCustomPopupOpen(true);
+                                }}
+                                className="cursor-pointer tabular-nums"
+                                colors={isCustomTime ? ACTIVE_CHIP_COLORS : undefined}
+                              >
+                                <span className="inline-flex items-center gap-1">
+                                  <Clock className="w-3 h-3" />
+                                  <span>{isCustomTime ? formatDurationCompact(cur) : 'Kustom'}</span>
+                                </span>
+                              </Chip>
+                            );
+                          })()}
+                        </>
+                      )}
 
                       {prefs.mode === 'words' &&
                         WORD_OPTIONS.map((cnt) => {
@@ -623,10 +658,14 @@ export default function App() {
                             await ensureTopicsLoaded();
                             setTopicsPopupOpen(true);
                           }}
-                          media={<BookOpen className="w-3.5 h-3.5 text-primary" />}
-                          className="cursor-pointer max-w-[260px] sm:max-w-[380px] truncate"
+                          className="cursor-pointer max-w-[260px] sm:max-w-[380px]"
                         >
-                          {activeTopic ? activeTopic.title : 'Pilih dari 110 Topik Bacaan'}
+                          <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <BookOpen className="w-3.5 h-3.5 text-primary shrink-0" />
+                            <span className="truncate">
+                              {activeTopic ? activeTopic.title : 'Pilih dari 110 Topik Bacaan'}
+                            </span>
+                          </span>
                         </Chip>
                       )}
 
@@ -705,6 +744,93 @@ export default function App() {
                       </Chip>
                     </div>
                   </div>
+
+                  {/* Custom Mode Time & Text Bar */}
+                  {prefs.mode === 'custom' && (
+                    <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                      <Chip
+                        onClick={() => {
+                          setCustomPopupFocus('custom');
+                          setCustomPopupOpen(true);
+                        }}
+                        className="cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <FileEdit className="w-3.5 h-3.5 text-primary" />
+                          <span>Edit Teks & Waktu</span>
+                        </span>
+                      </Chip>
+
+                      {TIME_OPTIONS.map((sec) => {
+                        const active =
+                          prefs.timerDirection === 'countdown' && prefs.customTimeSec === sec;
+                        return (
+                          <Chip
+                            key={`c-${sec}`}
+                            outline={!active}
+                            onClick={() => {
+                              updatePrefs({ timerDirection: 'countdown', customTimeSec: sec });
+                              restartArena();
+                            }}
+                            className="cursor-pointer tabular-nums"
+                            colors={active ? ACTIVE_CHIP_COLORS : undefined}
+                          >
+                            {formatDurationCompact(sec)}
+                          </Chip>
+                        );
+                      })}
+
+                      {(() => {
+                        const isCustomDur =
+                          prefs.timerDirection === 'countdown' &&
+                          !TIME_OPTIONS.includes(prefs.customTimeSec);
+                        return (
+                          <Chip
+                            outline={!isCustomDur}
+                            onClick={() => {
+                              setCustomPopupFocus('custom');
+                              setCustomPopupOpen(true);
+                            }}
+                            className="cursor-pointer tabular-nums"
+                            colors={isCustomDur ? ACTIVE_CHIP_COLORS : undefined}
+                          >
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              <span>
+                                {isCustomDur
+                                  ? formatDurationCompact(prefs.customTimeSec)
+                                  : 'Atur Waktu'}
+                              </span>
+                            </span>
+                          </Chip>
+                        );
+                      })()}
+
+                      <Chip
+                        outline={prefs.timerDirection !== 'countup'}
+                        onClick={() => {
+                          updatePrefs({ timerDirection: 'countup' });
+                          restartArena();
+                        }}
+                        className="cursor-pointer"
+                        colors={prefs.timerDirection === 'countup' ? ACTIVE_CHIP_COLORS : undefined}
+                      >
+                        Stopwatch
+                      </Chip>
+
+                      <Chip
+                        outline={prefs.timerDirection !== 'free'}
+                        onClick={() => {
+                          updatePrefs({ timerDirection: 'free' });
+                          restartArena();
+                        }}
+                        className="cursor-pointer"
+                        colors={prefs.timerDirection === 'free' ? ACTIVE_CHIP_COLORS : undefined}
+                      >
+                        Bebas
+                      </Chip>
+                    </div>
+                  )}
                 </div>
 
                 {lastResult ? (
@@ -901,7 +1027,41 @@ export default function App() {
         }}
       />
 
-      <Toast position="center" opened={!!toastMsg}>
+      <CustomSetupPopup
+        opened={customPopupOpen}
+        focusMode={customPopupFocus}
+        timerDirection={prefs.timerDirection}
+        customTimeSec={prefs.customTimeSec}
+        customText={prefs.customText}
+        onClose={() => setCustomPopupOpen(false)}
+        onApply={({ timerDirection, customTimeSec, customText, switchToMode }) => {
+          const patch: Partial<UserPrefs> = {
+            timerDirection,
+            customTimeSec,
+            customText
+          };
+          if (switchToMode === 'time') {
+            patch.mode = 'time';
+            patch.subMode = customTimeSec;
+          } else if (switchToMode === 'custom') {
+            patch.mode = 'custom';
+          }
+          updatePrefs(patch);
+          setCustomPopupOpen(false);
+          restartArena();
+          notify(
+            switchToMode === 'time'
+              ? `Durasi kustom ${formatDurationCompact(customTimeSec)} aktif`
+              : timerDirection === 'countdown'
+              ? `Kustom · Hitung mundur ${formatDurationCompact(customTimeSec)}`
+              : timerDirection === 'countup'
+              ? 'Kustom · Stopwatch aktif'
+              : 'Kustom · Mode bebas waktu'
+          );
+        }}
+      />
+
+      <Toast position="center" opened={!!toastMsg} className="!bottom-24 lg:!bottom-6">
         <div className="text-xs font-medium">{toastMsg}</div>
       </Toast>
     </KonstaApp>

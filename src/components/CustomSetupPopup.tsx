@@ -1,0 +1,286 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Block,
+  BlockFooter,
+  BlockTitle,
+  Chip,
+  Link,
+  List,
+  ListButton,
+  ListInput,
+  ListItem,
+  Navbar,
+  Page,
+  Popup,
+  Segmented,
+  SegmentedButton,
+  Stepper
+} from 'konsta/react';
+import type { TimerDirection } from '../engine/core';
+
+interface CustomSetupPopupProps {
+  opened: boolean;
+  focusMode: 'custom' | 'time';
+  timerDirection: TimerDirection;
+  customTimeSec: number;
+  customText: string;
+  onClose: () => void;
+  onApply: (patch: {
+    timerDirection: TimerDirection;
+    customTimeSec: number;
+    customText: string;
+    switchToMode?: 'custom' | 'time';
+  }) => void;
+}
+
+const PRESET_DURATIONS: Array<{ sec: number; label: string }> = [
+  { sec: 15, label: '15 detik' },
+  { sec: 30, label: '30 detik' },
+  { sec: 45, label: '45 detik' },
+  { sec: 60, label: '1 menit' },
+  { sec: 90, label: '1.5 menit' },
+  { sec: 120, label: '2 menit' },
+  { sec: 180, label: '3 menit' },
+  { sec: 300, label: '5 menit' },
+  { sec: 600, label: '10 menit' }
+];
+
+const ACTIVE_CHIP_COLORS = {
+  fillBgIos: 'bg-primary',
+  fillTextIos: 'text-[var(--kk-on-accent)]'
+};
+
+export function formatDurationCompact(sec: number): string {
+  const s = Math.max(5, Math.round(sec));
+  if (s >= 60 && s % 60 === 0) return `${s / 60}m`;
+  return `${s}d`;
+}
+
+export function CustomSetupPopup({
+  opened,
+  focusMode,
+  timerDirection,
+  customTimeSec,
+  customText,
+  onClose,
+  onApply
+}: CustomSetupPopupProps) {
+  const [dir, setDir] = useState<TimerDirection>(focusMode === 'time' ? 'countdown' : timerDirection);
+  const [unit, setUnit] = useState<'sec' | 'min'>(
+    customTimeSec >= 60 && customTimeSec % 60 === 0 ? 'min' : 'sec'
+  );
+  const [numInput, setNumInput] = useState<string>(
+    String(customTimeSec >= 60 && customTimeSec % 60 === 0 ? customTimeSec / 60 : customTimeSec)
+  );
+  const [textDraft, setTextDraft] = useState<string>(customText);
+
+  useEffect(() => {
+    if (!opened) return;
+    setDir(focusMode === 'time' ? 'countdown' : timerDirection);
+    const isExactMin = customTimeSec >= 60 && customTimeSec % 60 === 0;
+    setUnit(isExactMin ? 'min' : 'sec');
+    setNumInput(String(isExactMin ? customTimeSec / 60 : customTimeSec));
+    setTextDraft(customText);
+  }, [opened, focusMode, timerDirection, customTimeSec, customText]);
+
+  const resolvedSeconds = (() => {
+    const n = Number(numInput);
+    if (!Number.isFinite(n) || n <= 0) return customTimeSec || 60;
+    const raw = unit === 'min' ? n * 60 : n;
+    return Math.max(5, Math.min(3600, Math.round(raw)));
+  })();
+
+  const handleSelectPreset = (sec: number) => {
+    setDir('countdown');
+    const isMin = sec >= 60 && sec % 60 === 0;
+    setUnit(isMin ? 'min' : 'sec');
+    setNumInput(String(isMin ? sec / 60 : sec));
+  };
+
+  const handleUnitChange = (nextUnit: 'sec' | 'min') => {
+    if (nextUnit === unit) return;
+    const curSec = resolvedSeconds;
+    setUnit(nextUnit);
+    if (nextUnit === 'min') {
+      const mins = Math.max(1, Math.round((curSec / 60) * 10) / 10);
+      setNumInput(String(mins));
+    } else {
+      setNumInput(String(curSec));
+    }
+  };
+
+  const handleImportTxt = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const content = (await file.text()).trim();
+      if (content) setTextDraft(content.slice(0, 12000));
+    } catch {}
+    e.target.value = '';
+  };
+
+  const handleConfirm = () => {
+    onApply({
+      timerDirection: focusMode === 'time' ? 'countdown' : dir,
+      customTimeSec: resolvedSeconds,
+      customText: textDraft.trim() || customText,
+      switchToMode: focusMode
+    });
+  };
+
+  return (
+    <Popup
+      opened={opened}
+      onBackdropClick={onClose}
+      className="md:max-h-[88dvh] md:max-w-[92vw]"
+    >
+      <Page>
+        <Navbar
+          title={focusMode === 'time' ? 'Atur Waktu Kustom' : 'Mode Kustom'}
+          right={
+            <div className="flex items-center gap-3">
+              <Link component="button" onClick={onClose}>
+                Batal
+              </Link>
+              <Link component="button" className="font-semibold" onClick={handleConfirm}>
+                Terapkan
+              </Link>
+            </div>
+          }
+        />
+
+        {focusMode === 'custom' && (
+          <>
+            <BlockTitle>Jenis Pengatur Waktu</BlockTitle>
+            <Block className="!my-2">
+              <Segmented strong rounded>
+                <SegmentedButton active={dir === 'countdown'} onClick={() => setDir('countdown')}>
+                  Hitung Mundur
+                </SegmentedButton>
+                <SegmentedButton active={dir === 'countup'} onClick={() => setDir('countup')}>
+                  Stopwatch
+                </SegmentedButton>
+                <SegmentedButton active={dir === 'free'} onClick={() => setDir('free')}>
+                  Bebas
+                </SegmentedButton>
+              </Segmented>
+            </Block>
+          </>
+        )}
+
+        {(focusMode === 'time' || dir === 'countdown') && (
+          <>
+            <BlockTitle>Durasi Hitung Mundur</BlockTitle>
+            <Block className="!my-2">
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                {PRESET_DURATIONS.map((p) => {
+                  const active = resolvedSeconds === p.sec;
+                  return (
+                    <Chip
+                      key={p.sec}
+                      outline={!active}
+                      onClick={() => handleSelectPreset(p.sec)}
+                      className="cursor-pointer tabular-nums"
+                      colors={active ? ACTIVE_CHIP_COLORS : undefined}
+                    >
+                      {p.label}
+                    </Chip>
+                  );
+                })}
+              </div>
+
+              <Segmented strong rounded>
+                <SegmentedButton active={unit === 'sec'} onClick={() => handleUnitChange('sec')}>
+                  Satuan Detik
+                </SegmentedButton>
+                <SegmentedButton active={unit === 'min'} onClick={() => handleUnitChange('min')}>
+                  Satuan Menit
+                </SegmentedButton>
+              </Segmented>
+            </Block>
+
+            <List strongIos insetIos outlineIos>
+              <ListInput
+                label={unit === 'min' ? 'Durasi (1 – 60 menit)' : 'Durasi (5 – 3600 detik)'}
+                type="number"
+                inputMode="decimal"
+                placeholder={unit === 'min' ? 'Misal: 3' : 'Misal: 45'}
+                value={numInput}
+                clearButton
+                onClear={() => setNumInput('')}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNumInput(e.target.value)}
+              />
+              <ListItem
+                title="Sesuaikan Cepat"
+                subtitle={`Total: ${resolvedSeconds >= 60 ? `${(resolvedSeconds / 60).toFixed(resolvedSeconds % 60 ? 1 : 0)} menit (${resolvedSeconds}d)` : `${resolvedSeconds} detik`}`}
+                after={
+                  <Stepper
+                    rounded
+                    small
+                    value={resolvedSeconds}
+                    onMinus={() => {
+                      const step = unit === 'min' ? 60 : 5;
+                      const next = Math.max(5, resolvedSeconds - step);
+                      handleSelectPreset(next);
+                    }}
+                    onPlus={() => {
+                      const step = unit === 'min' ? 60 : 5;
+                      const next = Math.min(3600, resolvedSeconds + step);
+                      handleSelectPreset(next);
+                    }}
+                  />
+                }
+              />
+            </List>
+          </>
+        )}
+
+        {focusMode === 'custom' && (
+          <>
+            <BlockTitle>Teks Latihan Kustom</BlockTitle>
+            <List strongIos insetIos outlineIos>
+              <ListInput
+                label="Paragraf atau Daftar Kata"
+                type="textarea"
+                placeholder="Ketik atau tempel teks Anda di sini..."
+                value={textDraft}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                  setTextDraft(e.target.value)
+                }
+              />
+              <ListItem
+                link
+                chevronIos
+                title="Impor dari File .txt"
+                subtitle="Muat teks latihan dari penyimpanan perangkat"
+                onClick={() => document.getElementById('kk-custom-txt-file')?.click()}
+              />
+            </List>
+            <input
+              id="kk-custom-txt-file"
+              type="file"
+              accept=".txt,text/plain"
+              hidden
+              onChange={handleImportTxt}
+            />
+            <BlockFooter className="px-8 pb-6">
+              {dir === 'countdown'
+                ? 'Jika teks selesai sebelum waktu habis, teks otomatis berlanjut hingga hitungan mundur mencapai nol.'
+                : dir === 'countup'
+                ? 'Stopwatch mencatat total waktu yang dibutuhkan hingga seluruh teks selesai diketik.'
+                : 'Mode bebas tanpa batas waktu — tekan Selesai kapan saja untuk melihat hasil.'}
+            </BlockFooter>
+          </>
+        )}
+
+        <List strongIos insetIos outlineIos className="pb-12">
+          <ListButton onClick={handleConfirm}>
+            {focusMode === 'time'
+              ? `Mulai Hitung Mundur ${formatDurationCompact(resolvedSeconds)}`
+              : 'Simpan & Mulai Latihan Kustom'}
+          </ListButton>
+        </List>
+      </Page>
+    </Popup>
+  );
+}

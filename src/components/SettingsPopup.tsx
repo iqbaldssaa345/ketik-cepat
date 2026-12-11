@@ -113,26 +113,28 @@ export function SettingsPopup({
             }
           />
           <ListItem
-            title="Durasi Kustom"
-            subtitle={`${prefs.customTimeSec} detik`}
+            title="Durasi Hitung Mundur Kustom"
+            subtitle={`${prefs.customTimeSec >= 60 && prefs.customTimeSec % 60 === 0 ? `${prefs.customTimeSec / 60} menit` : `${prefs.customTimeSec} detik`} (Mode Kustom / Waktu)`}
             after={
               <Stepper
                 rounded
                 small
                 value={prefs.customTimeSec}
                 onMinus={() => {
-                  const next = Math.max(10, prefs.customTimeSec - 15);
+                  const next = Math.max(5, prefs.customTimeSec - 15);
                   onUpdatePrefs({
                     customTimeSec: next,
                     ...(prefs.mode === 'time' ? { subMode: next } : {})
                   });
+                  onRestart();
                 }}
                 onPlus={() => {
-                  const next = Math.min(600, prefs.customTimeSec + 15);
+                  const next = Math.min(3600, prefs.customTimeSec + 15);
                   onUpdatePrefs({
                     customTimeSec: next,
                     ...(prefs.mode === 'time' ? { subMode: next } : {})
                   });
+                  onRestart();
                 }}
               />
             }

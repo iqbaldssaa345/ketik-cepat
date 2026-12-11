@@ -99,8 +99,9 @@ export const TypingStage = memo(function TypingStage({
     const p = prefsRef.current;
     if (p.mode === 'zen') return { dir: 'free', limitSec: 0 };
     if (p.mode === 'lessons' || p.mode === 'daily') return { dir: 'countup', limitSec: 0 };
+    if (p.mode === 'time') return { dir: 'countdown', limitSec: Math.max(5, Number(p.subMode) || 30) };
     const dir = p.timerDirection || 'countdown';
-    const limitSec = p.mode === 'time' ? Number(p.subMode) || 30 : p.customTimeSec || 60;
+    const limitSec = p.customTimeSec || 60;
     return { dir, limitSec: Math.max(5, limitSec) };
   }, []);
 
@@ -475,7 +476,7 @@ export const TypingStage = memo(function TypingStage({
       if (state.timerId) window.clearInterval(state.timerId);
       document.documentElement.removeAttribute('data-typing');
     };
-  }, [sessionId, words, appendWordsToDom, keyboardRef, measureAllCoordinates, positionCaretFast, syncHudDom]);
+  }, [sessionId, words, prefs.timerDirection, prefs.customTimeSec, appendWordsToDom, keyboardRef, measureAllCoordinates, positionCaretFast, syncHudDom]);
 
   useEffect(() => {
     const vp = viewportRef.current;
