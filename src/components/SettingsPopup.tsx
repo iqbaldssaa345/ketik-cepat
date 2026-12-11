@@ -177,7 +177,7 @@ export function SettingsPopup({
                   onRestart();
                 }}
               >
-                {dir === 'countdown' ? 'Mundur' : dir === 'countup' ? 'Stopwatch' : 'Bebas'}
+                {dir === 'countdown' ? 'Hitung Mundur' : dir === 'countup' ? 'Hitung Maju' : 'Bebas'}
               </SegmentedButton>
             ))}
           </Segmented>

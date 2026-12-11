@@ -294,12 +294,16 @@ export default function App() {
   const modeKey =
     prefs.mode === 'custom'
       ? `custom:${prefs.timerDirection}:${prefs.timerDirection === 'countdown' ? prefs.customTimeSec : 0}`
+      : prefs.mode === 'time' && prefs.timerDirection !== 'countdown'
+      ? `time:${prefs.timerDirection}:${prefs.lang}`
       : `${prefs.mode}:${prefs.subMode}:${prefs.lang}`;
 
   const modeLabel = useMemo(() => {
     const langCode = prefs.lang.toUpperCase();
     switch (prefs.mode) {
       case 'time':
+        if (prefs.timerDirection === 'countup') return `Waktu · Hitung Maju · ${langCode}`;
+        if (prefs.timerDirection === 'free') return `Waktu · Bebas · ${langCode}`;
         return `Waktu ${formatDurationCompact(Number(prefs.subMode) || 30)} · ${langCode}`;
       case 'words':
         return `${prefs.subMode} Kata · ${langCode}`;
@@ -318,7 +322,7 @@ export default function App() {
       case 'zen':
         return 'Mode Zen';
       case 'custom':
-        if (prefs.timerDirection === 'countup') return 'Teks Kustom · Stopwatch';
+        if (prefs.timerDirection === 'countup') return 'Teks Kustom · Hitung Maju';
         if (prefs.timerDirection === 'free') return 'Teks Kustom · Bebas';
         return `Teks Kustom · ${formatDurationCompact(prefs.customTimeSec)}`;
     }
@@ -575,13 +579,14 @@ export default function App() {
                       {prefs.mode === 'time' && (
                         <>
                           {TIME_OPTIONS.map((sec) => {
-                            const active = Number(prefs.subMode) === sec;
+                            const active =
+                              prefs.timerDirection === 'countdown' && Number(prefs.subMode) === sec;
                             return (
                               <Chip
                                 key={sec}
                                 outline={!active}
                                 onClick={() => {
-                                  updatePrefs({ subMode: sec });
+                                  updatePrefs({ timerDirection: 'countdown', subMode: sec });
                                   restartArena();
                                 }}
                                 className="cursor-pointer tabular-nums"
@@ -591,22 +596,47 @@ export default function App() {
                               </Chip>
                             );
                           })}
+                          <Chip
+                            outline={prefs.timerDirection !== 'countup'}
+                            onClick={() => {
+                              updatePrefs({ timerDirection: 'countup' });
+                              restartArena();
+                            }}
+                            className="cursor-pointer"
+                            colors={prefs.timerDirection === 'countup' ? ACTIVE_CHIP_COLORS : undefined}
+                          >
+                            Hitung Maju
+                          </Chip>
+                          <Chip
+                            outline={prefs.timerDirection !== 'free'}
+                            onClick={() => {
+                              updatePrefs({ timerDirection: 'free' });
+                              restartArena();
+                            }}
+                            className="cursor-pointer"
+                            colors={prefs.timerDirection === 'free' ? ACTIVE_CHIP_COLORS : undefined}
+                          >
+                            Bebas
+                          </Chip>
                           {(() => {
                             const cur = Number(prefs.subMode) || 30;
-                            const isCustomTime = !TIME_OPTIONS.includes(cur);
+                            const isCustomCountdown =
+                              prefs.timerDirection === 'countdown' && !TIME_OPTIONS.includes(cur);
                             return (
                               <Chip
-                                outline={!isCustomTime}
+                                outline={!isCustomCountdown}
                                 onClick={() => {
                                   setCustomPopupFocus('time');
                                   setCustomPopupOpen(true);
                                 }}
                                 className="cursor-pointer tabular-nums"
-                                colors={isCustomTime ? ACTIVE_CHIP_COLORS : undefined}
+                                colors={isCustomCountdown ? ACTIVE_CHIP_COLORS : undefined}
                               >
                                 <span className="inline-flex items-center gap-1">
                                   <Clock className="w-3 h-3" />
-                                  <span>{isCustomTime ? formatDurationCompact(cur) : 'Kustom'}</span>
+                                  <span>
+                                    {isCustomCountdown ? `${formatDurationCompact(cur)} · Kustom` : 'Kustom'}
+                                  </span>
                                 </span>
                               </Chip>
                             );
@@ -815,7 +845,7 @@ export default function App() {
                         className="cursor-pointer"
                         colors={prefs.timerDirection === 'countup' ? ACTIVE_CHIP_COLORS : undefined}
                       >
-                        Stopwatch
+                        Hitung Maju
                       </Chip>
 
                       <Chip
@@ -837,6 +867,7 @@ export default function App() {
                   <ResultCard
                     result={lastResult.result}
                     isNewPB={lastResult.isNewPB}
+                    targetWpm={prefs.targetWpm}
                     xpGained={lastResult.xpGained}
                     streakDays={profile.streakDays}
                     onRestart={restartArena}
@@ -1031,13 +1062,17 @@ export default function App() {
         opened={customPopupOpen}
         focusMode={customPopupFocus}
         timerDirection={prefs.timerDirection}
-        customTimeSec={prefs.customTimeSec}
+        customTimeSec={
+          customPopupFocus === 'time' ? Number(prefs.subMode) || prefs.customTimeSec : prefs.customTimeSec
+        }
+        targetWpm={prefs.targetWpm}
         customText={prefs.customText}
         onClose={() => setCustomPopupOpen(false)}
-        onApply={({ timerDirection, customTimeSec, customText, switchToMode }) => {
+        onApply={({ timerDirection, customTimeSec, targetWpm, customText, switchToMode }) => {
           const patch: Partial<UserPrefs> = {
             timerDirection,
             customTimeSec,
+            targetWpm,
             customText
           };
           if (switchToMode === 'time') {
@@ -1050,13 +1085,11 @@ export default function App() {
           setCustomPopupOpen(false);
           restartArena();
           notify(
-            switchToMode === 'time'
-              ? `Durasi kustom ${formatDurationCompact(customTimeSec)} aktif`
-              : timerDirection === 'countdown'
-              ? `Kustom · Hitung mundur ${formatDurationCompact(customTimeSec)}`
-              : timerDirection === 'countup'
-              ? 'Kustom · Stopwatch aktif'
-              : 'Kustom · Mode bebas waktu'
+            timerDirection === 'countup'
+              ? 'Mode Hitung Maju aktif'
+              : timerDirection === 'free'
+              ? 'Mode Bebas Waktu aktif'
+              : `Hitung mundur ${formatDurationCompact(customTimeSec)} aktif`
           );
         }}
       />

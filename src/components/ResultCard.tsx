@@ -6,6 +6,7 @@ import type { SessionResult } from '../engine/core';
 interface ResultCardProps {
   result: SessionResult;
   isNewPB: boolean;
+  targetWpm?: number;
   xpGained: number;
   streakDays: number;
   onRestart: () => void;
@@ -101,6 +102,7 @@ function downloadSharePng(result: SessionResult, isNewPB: boolean) {
 export function ResultCard({
   result,
   isNewPB,
+  targetWpm = 0,
   xpGained,
   streakDays,
   onRestart,
@@ -157,6 +159,18 @@ export function ResultCard({
                 >
                   <Award className="w-3 h-3" />
                   <span>Rekor Baru</span>
+                </Badge>
+              )}
+              {targetWpm > 0 && (
+                <Badge
+                  colors={{
+                    bg: result.wpm >= targetWpm ? 'bg-emerald-500/20' : 'bg-black/10 dark:bg-white/10',
+                    text: result.wpm >= targetWpm ? 'text-emerald-400' : 'text-[var(--kk-sub)]'
+                  }}
+                >
+                  {result.wpm >= targetWpm
+                    ? `Target ${targetWpm} WPM Tercapai`
+                    : `Target ${targetWpm} WPM`}
                 </Badge>
               )}
             </div>

@@ -58,6 +58,7 @@ export const TypingStage = memo(function TypingStage({
   const progressFillRef = useRef<HTMLDivElement>(null);
 
   const hudTimeRef = useRef<HTMLSpanElement>(null);
+  const hudTimeLabelRef = useRef<HTMLSpanElement>(null);
   const hudWpmRef = useRef<HTMLSpanElement>(null);
   const hudAccRef = useRef<HTMLSpanElement>(null);
   const capsWrapRef = useRef<HTMLSpanElement>(null);
@@ -99,9 +100,8 @@ export const TypingStage = memo(function TypingStage({
     const p = prefsRef.current;
     if (p.mode === 'zen') return { dir: 'free', limitSec: 0 };
     if (p.mode === 'lessons' || p.mode === 'daily') return { dir: 'countup', limitSec: 0 };
-    if (p.mode === 'time') return { dir: 'countdown', limitSec: Math.max(5, Number(p.subMode) || 30) };
     const dir = p.timerDirection || 'countdown';
-    const limitSec = p.customTimeSec || 60;
+    const limitSec = p.mode === 'time' ? Number(p.subMode) || 30 : p.customTimeSec || 60;
     return { dir, limitSec: Math.max(5, limitSec) };
   }, []);
 
@@ -251,6 +251,10 @@ export const TypingStage = memo(function TypingStage({
           hudTimeRef.current.textContent = formatClock(elapsedSec);
         }
       }
+      if (hudTimeLabelRef.current) {
+        hudTimeLabelRef.current.textContent =
+          dir === 'countup' ? 'Hitung Maju' : dir === 'free' ? 'Bebas' : 'Waktu';
+      }
       if (hudWpmRef.current) hudWpmRef.current.textContent = String(wpm);
       if (hudAccRef.current) hudAccRef.current.textContent = `${acc}%`;
 
@@ -326,7 +330,11 @@ export const TypingStage = memo(function TypingStage({
         caretRef.current?.classList.remove('idle');
         if (finishBtnWrapRef.current) {
           const { dir } = effectiveDir();
-          finishBtnWrapRef.current.hidden = !(dir === 'free' || prefsRef.current.mode === 'zen');
+          finishBtnWrapRef.current.hidden = !(
+            dir === 'free' ||
+            dir === 'countup' ||
+            prefsRef.current.mode === 'zen'
+          );
         }
 
         state.timerId = window.setInterval(() => {
@@ -593,7 +601,10 @@ export const TypingStage = memo(function TypingStage({
             <span ref={hudTimeRef} className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">
               30d
             </span>
-            <span className="block text-[11px] font-medium uppercase tracking-wider mt-0.5 opacity-60">
+            <span
+              ref={hudTimeLabelRef}
+              className="block text-[11px] font-medium uppercase tracking-wider mt-0.5 opacity-60"
+            >
               Waktu
             </span>
           </div>
@@ -621,6 +632,11 @@ export const TypingStage = memo(function TypingStage({
           <span ref={capsWrapRef} hidden>
             <Badge colors={{ bg: 'bg-red-500', text: 'text-white' }}>CAPS LOCK</Badge>
           </span>
+          {prefs.targetWpm > 0 && (
+            <Chip outline className="tabular-nums shrink-0">
+              Target {prefs.targetWpm} WPM
+            </Chip>
+          )}
           {subtitle && <Chip className="hidden sm:inline-flex max-w-[260px] truncate">{subtitle}</Chip>}
           {personalBest > 0 && (
             <Chip outline className="tabular-nums shrink-0">

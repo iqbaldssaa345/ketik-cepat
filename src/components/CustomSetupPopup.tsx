@@ -23,11 +23,13 @@ interface CustomSetupPopupProps {
   focusMode: 'custom' | 'time';
   timerDirection: TimerDirection;
   customTimeSec: number;
+  targetWpm: number;
   customText: string;
   onClose: () => void;
   onApply: (patch: {
     timerDirection: TimerDirection;
     customTimeSec: number;
+    targetWpm: number;
     customText: string;
     switchToMode?: 'custom' | 'time';
   }) => void;
@@ -45,6 +47,8 @@ const PRESET_DURATIONS: Array<{ sec: number; label: string }> = [
   { sec: 600, label: '10 menit' }
 ];
 
+const TARGET_WPM_PRESETS = [0, 40, 60, 80, 100];
+
 const ACTIVE_CHIP_COLORS = {
   fillBgIos: 'bg-primary',
   fillTextIos: 'text-[var(--kk-on-accent)]'
@@ -61,33 +65,42 @@ export function CustomSetupPopup({
   focusMode,
   timerDirection,
   customTimeSec,
+  targetWpm,
   customText,
   onClose,
   onApply
 }: CustomSetupPopupProps) {
-  const [dir, setDir] = useState<TimerDirection>(focusMode === 'time' ? 'countdown' : timerDirection);
+  const [dir, setDir] = useState<TimerDirection>(timerDirection);
   const [unit, setUnit] = useState<'sec' | 'min'>(
     customTimeSec >= 60 && customTimeSec % 60 === 0 ? 'min' : 'sec'
   );
   const [numInput, setNumInput] = useState<string>(
     String(customTimeSec >= 60 && customTimeSec % 60 === 0 ? customTimeSec / 60 : customTimeSec)
   );
+  const [wpmInput, setWpmInput] = useState<string>(String(targetWpm || 0));
   const [textDraft, setTextDraft] = useState<string>(customText);
 
   useEffect(() => {
     if (!opened) return;
-    setDir(focusMode === 'time' ? 'countdown' : timerDirection);
+    setDir(timerDirection || 'countdown');
     const isExactMin = customTimeSec >= 60 && customTimeSec % 60 === 0;
     setUnit(isExactMin ? 'min' : 'sec');
     setNumInput(String(isExactMin ? customTimeSec / 60 : customTimeSec));
+    setWpmInput(String(targetWpm || 0));
     setTextDraft(customText);
-  }, [opened, focusMode, timerDirection, customTimeSec, customText]);
+  }, [opened, timerDirection, customTimeSec, targetWpm, customText]);
 
   const resolvedSeconds = (() => {
     const n = Number(numInput);
     if (!Number.isFinite(n) || n <= 0) return customTimeSec || 60;
     const raw = unit === 'min' ? n * 60 : n;
     return Math.max(5, Math.min(3600, Math.round(raw)));
+  })();
+
+  const resolvedTargetWpm = (() => {
+    const n = Number(wpmInput);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.max(0, Math.min(250, Math.round(n)));
   })();
 
   const handleSelectPreset = (sec: number) => {
@@ -121,8 +134,9 @@ export function CustomSetupPopup({
 
   const handleConfirm = () => {
     onApply({
-      timerDirection: focusMode === 'time' ? 'countdown' : dir,
+      timerDirection: dir,
       customTimeSec: resolvedSeconds,
+      targetWpm: resolvedTargetWpm,
       customText: textDraft.trim() || customText,
       switchToMode: focusMode
     });
@@ -136,7 +150,7 @@ export function CustomSetupPopup({
     >
       <Page>
         <Navbar
-          title={focusMode === 'time' ? 'Atur Waktu Kustom' : 'Mode Kustom'}
+          title={focusMode === 'time' ? 'Kustom Waktu' : 'Mode Teks Kustom'}
           right={
             <div className="flex items-center gap-3">
               <Link component="button" onClick={onClose}>
@@ -149,26 +163,29 @@ export function CustomSetupPopup({
           }
         />
 
-        {focusMode === 'custom' && (
-          <>
-            <BlockTitle>Jenis Pengatur Waktu</BlockTitle>
-            <Block className="!my-2">
-              <Segmented strong rounded>
-                <SegmentedButton active={dir === 'countdown'} onClick={() => setDir('countdown')}>
-                  Hitung Mundur
-                </SegmentedButton>
-                <SegmentedButton active={dir === 'countup'} onClick={() => setDir('countup')}>
-                  Stopwatch
-                </SegmentedButton>
-                <SegmentedButton active={dir === 'free'} onClick={() => setDir('free')}>
-                  Bebas
-                </SegmentedButton>
-              </Segmented>
-            </Block>
-          </>
-        )}
+        <BlockTitle>Jenis Pengatur Waktu</BlockTitle>
+        <Block className="!my-2">
+          <Segmented strong rounded>
+            <SegmentedButton active={dir === 'countdown'} onClick={() => setDir('countdown')}>
+              Hitung Mundur
+            </SegmentedButton>
+            <SegmentedButton active={dir === 'countup'} onClick={() => setDir('countup')}>
+              Hitung Maju
+            </SegmentedButton>
+            <SegmentedButton active={dir === 'free'} onClick={() => setDir('free')}>
+              Bebas
+            </SegmentedButton>
+          </Segmented>
+        </Block>
+        <BlockFooter className="px-8">
+          {dir === 'countdown'
+            ? 'Menghitung mundur menuju 0 detik.'
+            : dir === 'countup'
+            ? 'Menghitung maju dari 0 detik seperti stopwatch — tekan Selesai kapan saja untuk menyimpan hasil.'
+            : 'Berlatih santai tanpa batas waktu hingga Anda menekan tombol Selesai.'}
+        </BlockFooter>
 
-        {(focusMode === 'time' || dir === 'countdown') && (
+        {dir === 'countdown' && (
           <>
             <BlockTitle>Durasi Hitung Mundur</BlockTitle>
             <Block className="!my-2">
@@ -212,7 +229,11 @@ export function CustomSetupPopup({
               />
               <ListItem
                 title="Sesuaikan Cepat"
-                subtitle={`Total: ${resolvedSeconds >= 60 ? `${(resolvedSeconds / 60).toFixed(resolvedSeconds % 60 ? 1 : 0)} menit (${resolvedSeconds}d)` : `${resolvedSeconds} detik`}`}
+                subtitle={`Total: ${
+                  resolvedSeconds >= 60
+                    ? `${(resolvedSeconds / 60).toFixed(resolvedSeconds % 60 ? 1 : 0)} menit (${resolvedSeconds}d)`
+                    : `${resolvedSeconds} detik`
+                }`}
                 after={
                   <Stepper
                     rounded
@@ -220,13 +241,11 @@ export function CustomSetupPopup({
                     value={resolvedSeconds}
                     onMinus={() => {
                       const step = unit === 'min' ? 60 : 5;
-                      const next = Math.max(5, resolvedSeconds - step);
-                      handleSelectPreset(next);
+                      handleSelectPreset(Math.max(5, resolvedSeconds - step));
                     }}
                     onPlus={() => {
                       const step = unit === 'min' ? 60 : 5;
-                      const next = Math.min(3600, resolvedSeconds + step);
-                      handleSelectPreset(next);
+                      handleSelectPreset(Math.min(3600, resolvedSeconds + step));
                     }}
                   />
                 }
@@ -234,6 +253,38 @@ export function CustomSetupPopup({
             </List>
           </>
         )}
+
+        <BlockTitle>Target Kecepatan (Opsional)</BlockTitle>
+        <Block className="!my-2">
+          <div className="flex flex-wrap gap-1.5">
+            {TARGET_WPM_PRESETS.map((val) => {
+              const active = resolvedTargetWpm === val;
+              return (
+                <Chip
+                  key={val}
+                  outline={!active}
+                  onClick={() => setWpmInput(String(val))}
+                  className="cursor-pointer tabular-nums"
+                  colors={active ? ACTIVE_CHIP_COLORS : undefined}
+                >
+                  {val === 0 ? 'Nonaktif' : `${val} WPM`}
+                </Chip>
+              );
+            })}
+          </div>
+        </Block>
+        <List strongIos insetIos outlineIos>
+          <ListInput
+            label="Target WPM Bebas (0 = mati, maks 250)"
+            type="number"
+            inputMode="numeric"
+            placeholder="Misal: 70"
+            value={wpmInput}
+            clearButton
+            onClear={() => setWpmInput('0')}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWpmInput(e.target.value)}
+          />
+        </List>
 
         {focusMode === 'custom' && (
           <>
@@ -263,21 +314,16 @@ export function CustomSetupPopup({
               hidden
               onChange={handleImportTxt}
             />
-            <BlockFooter className="px-8 pb-6">
-              {dir === 'countdown'
-                ? 'Jika teks selesai sebelum waktu habis, teks otomatis berlanjut hingga hitungan mundur mencapai nol.'
-                : dir === 'countup'
-                ? 'Stopwatch mencatat total waktu yang dibutuhkan hingga seluruh teks selesai diketik.'
-                : 'Mode bebas tanpa batas waktu — tekan Selesai kapan saja untuk melihat hasil.'}
-            </BlockFooter>
           </>
         )}
 
         <List strongIos insetIos outlineIos className="pb-12">
           <ListButton onClick={handleConfirm}>
-            {focusMode === 'time'
+            {dir === 'countdown'
               ? `Mulai Hitung Mundur ${formatDurationCompact(resolvedSeconds)}`
-              : 'Simpan & Mulai Latihan Kustom'}
+              : dir === 'countup'
+              ? 'Mulai Mode Hitung Maju'
+              : 'Mulai Mode Bebas Waktu'}
           </ListButton>
         </List>
       </Page>
