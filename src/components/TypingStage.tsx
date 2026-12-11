@@ -99,7 +99,6 @@ export const TypingStage = memo(function TypingStage({
   const effectiveDir = useCallback((): { dir: TimerDirection; limitSec: number } => {
     const p = prefsRef.current;
     if (p.mode === 'zen') return { dir: 'free', limitSec: 0 };
-    if (p.mode === 'lessons' || p.mode === 'daily') return { dir: 'countup', limitSec: 0 };
     const dir = p.timerDirection || 'countdown';
     const limitSec = p.mode === 'time' ? Number(p.subMode) || 30 : p.customTimeSec || 60;
     return { dir, limitSec: Math.max(5, limitSec) };

@@ -16,11 +16,12 @@ import {
   SegmentedButton,
   Stepper
 } from 'konsta/react';
-import type { TimerDirection } from '../engine/core';
+import type { DrillMode, TimerDirection } from '../engine/core';
 
 interface CustomSetupPopupProps {
   opened: boolean;
-  focusMode: 'custom' | 'time';
+  activeMode: DrillMode;
+  subMode: string | number;
   timerDirection: TimerDirection;
   customTimeSec: number;
   targetWpm: number;
@@ -31,7 +32,7 @@ interface CustomSetupPopupProps {
     customTimeSec: number;
     targetWpm: number;
     customText: string;
-    switchToMode?: 'custom' | 'time';
+    customWordsCount?: number;
   }) => void;
 }
 
@@ -47,6 +48,7 @@ const PRESET_DURATIONS: Array<{ sec: number; label: string }> = [
   { sec: 600, label: '10 menit' }
 ];
 
+const WORD_PRESETS = [10, 25, 50, 75, 100, 150, 200];
 const TARGET_WPM_PRESETS = [0, 40, 60, 80, 100];
 
 const ACTIVE_CHIP_COLORS = {
@@ -60,9 +62,23 @@ export function formatDurationCompact(sec: number): string {
   return `${s}d`;
 }
 
+const MODE_TITLES: Record<DrillMode, string> = {
+  time: 'Atur Waktu',
+  words: 'Atur Waktu & Kata',
+  topics: 'Atur Waktu Bacaan',
+  code: 'Atur Waktu Kode',
+  lessons: 'Atur Waktu 10 Jari',
+  adaptive: 'Atur Waktu Adaptif',
+  daily: 'Atur Waktu Harian',
+  quote: 'Atur Waktu Kutipan',
+  zen: 'Atur Waktu Zen',
+  custom: 'Mode Teks Kustom'
+};
+
 export function CustomSetupPopup({
   opened,
-  focusMode,
+  activeMode,
+  subMode,
   timerDirection,
   customTimeSec,
   targetWpm,
@@ -70,31 +86,50 @@ export function CustomSetupPopup({
   onClose,
   onApply
 }: CustomSetupPopupProps) {
+  const effectiveInitSec =
+    activeMode === 'time' ? Number(subMode) || customTimeSec || 30 : customTimeSec || 60;
+
   const [dir, setDir] = useState<TimerDirection>(timerDirection);
   const [unit, setUnit] = useState<'sec' | 'min'>(
-    customTimeSec >= 60 && customTimeSec % 60 === 0 ? 'min' : 'sec'
+    effectiveInitSec >= 60 && effectiveInitSec % 60 === 0 ? 'min' : 'sec'
   );
   const [numInput, setNumInput] = useState<string>(
-    String(customTimeSec >= 60 && customTimeSec % 60 === 0 ? customTimeSec / 60 : customTimeSec)
+    String(
+      effectiveInitSec >= 60 && effectiveInitSec % 60 === 0
+        ? effectiveInitSec / 60
+        : effectiveInitSec
+    )
+  );
+  const [wordsInput, setWordsInput] = useState<string>(
+    String(activeMode === 'words' ? Number(subMode) || 25 : 25)
   );
   const [wpmInput, setWpmInput] = useState<string>(String(targetWpm || 0));
   const [textDraft, setTextDraft] = useState<string>(customText);
 
   useEffect(() => {
     if (!opened) return;
+    const baseSec =
+      activeMode === 'time' ? Number(subMode) || customTimeSec || 30 : customTimeSec || 60;
     setDir(timerDirection || 'countdown');
-    const isExactMin = customTimeSec >= 60 && customTimeSec % 60 === 0;
+    const isExactMin = baseSec >= 60 && baseSec % 60 === 0;
     setUnit(isExactMin ? 'min' : 'sec');
-    setNumInput(String(isExactMin ? customTimeSec / 60 : customTimeSec));
+    setNumInput(String(isExactMin ? baseSec / 60 : baseSec));
+    setWordsInput(String(activeMode === 'words' ? Number(subMode) || 25 : 25));
     setWpmInput(String(targetWpm || 0));
     setTextDraft(customText);
-  }, [opened, timerDirection, customTimeSec, targetWpm, customText]);
+  }, [opened, activeMode, subMode, timerDirection, customTimeSec, targetWpm, customText]);
 
   const resolvedSeconds = (() => {
     const n = Number(numInput);
-    if (!Number.isFinite(n) || n <= 0) return customTimeSec || 60;
+    if (!Number.isFinite(n) || n <= 0) return effectiveInitSec;
     const raw = unit === 'min' ? n * 60 : n;
     return Math.max(5, Math.min(3600, Math.round(raw)));
+  })();
+
+  const resolvedWords = (() => {
+    const n = Number(wordsInput);
+    if (!Number.isFinite(n) || n < 5) return 25;
+    return Math.max(5, Math.min(1000, Math.round(n)));
   })();
 
   const resolvedTargetWpm = (() => {
@@ -138,7 +173,7 @@ export function CustomSetupPopup({
       customTimeSec: resolvedSeconds,
       targetWpm: resolvedTargetWpm,
       customText: textDraft.trim() || customText,
-      switchToMode: focusMode
+      ...(activeMode === 'words' ? { customWordsCount: resolvedWords } : {})
     });
   };
 
@@ -150,7 +185,7 @@ export function CustomSetupPopup({
     >
       <Page>
         <Navbar
-          title={focusMode === 'time' ? 'Kustom Waktu' : 'Mode Teks Kustom'}
+          title={MODE_TITLES[activeMode] || 'Pengaturan Waktu'}
           right={
             <div className="flex items-center gap-3">
               <Link component="button" onClick={onClose}>
@@ -179,10 +214,10 @@ export function CustomSetupPopup({
         </Block>
         <BlockFooter className="px-8">
           {dir === 'countdown'
-            ? 'Menghitung mundur menuju 0 detik.'
+            ? 'Menghitung mundur menuju 0 detik. Pada mode Bacaan/Kode/Kustom, teks otomatis bersambung jika selesai sebelum waktu habis.'
             : dir === 'countup'
-            ? 'Menghitung maju dari 0 detik seperti stopwatch — tekan Selesai kapan saja untuk menyimpan hasil.'
-            : 'Berlatih santai tanpa batas waktu hingga Anda menekan tombol Selesai.'}
+            ? 'Menghitung maju dari 0 detik seperti stopwatch hingga teks selesai atau tombol Selesai ditekan.'
+            : 'Berlatih santai tanpa batas waktu hingga selesai atau menekan tombol Selesai.'}
         </BlockFooter>
 
         {dir === 'countdown' && (
@@ -254,6 +289,41 @@ export function CustomSetupPopup({
           </>
         )}
 
+        {activeMode === 'words' && (
+          <>
+            <BlockTitle>Jumlah Kata Kustom</BlockTitle>
+            <Block className="!my-2">
+              <div className="flex flex-wrap gap-1.5">
+                {WORD_PRESETS.map((cnt) => {
+                  const active = resolvedWords === cnt;
+                  return (
+                    <Chip
+                      key={cnt}
+                      outline={!active}
+                      onClick={() => setWordsInput(String(cnt))}
+                      className="cursor-pointer tabular-nums"
+                      colors={active ? ACTIVE_CHIP_COLORS : undefined}
+                    >
+                      {cnt} kata
+                    </Chip>
+                  );
+                })}
+              </div>
+            </Block>
+            <List strongIos insetIos outlineIos>
+              <ListInput
+                label="Jumlah Kata (5 – 1000)"
+                type="number"
+                inputMode="numeric"
+                value={wordsInput}
+                clearButton
+                onClear={() => setWordsInput('25')}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWordsInput(e.target.value)}
+              />
+            </List>
+          </>
+        )}
+
         <BlockTitle>Target Kecepatan (Opsional)</BlockTitle>
         <Block className="!my-2">
           <div className="flex flex-wrap gap-1.5">
@@ -286,7 +356,7 @@ export function CustomSetupPopup({
           />
         </List>
 
-        {focusMode === 'custom' && (
+        {activeMode === 'custom' && (
           <>
             <BlockTitle>Teks Latihan Kustom</BlockTitle>
             <List strongIos insetIos outlineIos>

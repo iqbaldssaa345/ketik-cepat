@@ -163,7 +163,6 @@ export default function App() {
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [customPopupOpen, setCustomPopupOpen] = useState(false);
-  const [customPopupFocus, setCustomPopupFocus] = useState<'custom' | 'time'>('custom');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number>(0);
   const keyboardRef = useRef<FingerKeyboardHandle>(null);
@@ -292,39 +291,43 @@ export default function App() {
   ]);
 
   const modeKey =
-    prefs.mode === 'custom'
-      ? `custom:${prefs.timerDirection}:${prefs.timerDirection === 'countdown' ? prefs.customTimeSec : 0}`
-      : prefs.mode === 'time' && prefs.timerDirection !== 'countdown'
-      ? `time:${prefs.timerDirection}:${prefs.lang}`
-      : `${prefs.mode}:${prefs.subMode}:${prefs.lang}`;
+    prefs.mode === 'time'
+      ? prefs.timerDirection === 'countdown'
+        ? `time:${prefs.subMode}:${prefs.lang}`
+        : `time:${prefs.timerDirection}:${prefs.lang}`
+      : `${prefs.mode}:${prefs.subMode}:${prefs.timerDirection}:${prefs.timerDirection === 'countdown' ? prefs.customTimeSec : 0}:${prefs.lang}`;
 
   const modeLabel = useMemo(() => {
     const langCode = prefs.lang.toUpperCase();
+    const dirSuffix =
+      prefs.timerDirection === 'countup'
+        ? 'Hitung Maju'
+        : prefs.timerDirection === 'free'
+        ? 'Bebas'
+        : formatDurationCompact(prefs.customTimeSec);
     switch (prefs.mode) {
       case 'time':
         if (prefs.timerDirection === 'countup') return `Waktu · Hitung Maju · ${langCode}`;
         if (prefs.timerDirection === 'free') return `Waktu · Bebas · ${langCode}`;
         return `Waktu ${formatDurationCompact(Number(prefs.subMode) || 30)} · ${langCode}`;
       case 'words':
-        return `${prefs.subMode} Kata · ${langCode}`;
+        return `${prefs.subMode} Kata · ${dirSuffix} · ${langCode}`;
       case 'lessons':
-        return `Kurikulum ${prefs.lessonId}`;
+        return `Kurikulum ${prefs.lessonId} · ${dirSuffix}`;
       case 'adaptive':
-        return 'Adaptif Kelemahan';
+        return `Adaptif · ${dirSuffix}`;
       case 'daily':
-        return 'Tantangan Harian';
+        return `Harian · ${dirSuffix}`;
       case 'topics':
-        return activeTopic ? activeTopic.title : 'Bacaan Kurasi';
+        return `${activeTopic ? activeTopic.title : 'Bacaan'} · ${dirSuffix}`;
       case 'quote':
-        return `Kutipan · ${langCode}`;
+        return `Kutipan · ${dirSuffix} · ${langCode}`;
       case 'code':
-        return `Kode ${String(prefs.subMode).toUpperCase()}`;
+        return `Kode ${String(prefs.subMode).toUpperCase()} · ${dirSuffix}`;
       case 'zen':
         return 'Mode Zen';
       case 'custom':
-        if (prefs.timerDirection === 'countup') return 'Teks Kustom · Hitung Maju';
-        if (prefs.timerDirection === 'free') return 'Teks Kustom · Bebas';
-        return `Teks Kustom · ${formatDurationCompact(prefs.customTimeSec)}`;
+        return `Teks Kustom · ${dirSuffix}`;
     }
   }, [activeTopic, prefs.customTimeSec, prefs.lang, prefs.lessonId, prefs.mode, prefs.subMode, prefs.timerDirection]);
 
@@ -625,10 +628,7 @@ export default function App() {
                             return (
                               <Chip
                                 outline={!isCustomCountdown}
-                                onClick={() => {
-                                  setCustomPopupFocus('time');
-                                  setCustomPopupOpen(true);
-                                }}
+                                onClick={() => setCustomPopupOpen(true)}
                                 className="cursor-pointer tabular-nums"
                                 colors={isCustomCountdown ? ACTIVE_CHIP_COLORS : undefined}
                               >
@@ -644,24 +644,36 @@ export default function App() {
                         </>
                       )}
 
-                      {prefs.mode === 'words' &&
-                        WORD_OPTIONS.map((cnt) => {
-                          const active = Number(prefs.subMode) === cnt;
-                          return (
+                      {prefs.mode === 'words' && (
+                        <>
+                          {WORD_OPTIONS.map((cnt) => {
+                            const active = Number(prefs.subMode) === cnt;
+                            return (
+                              <Chip
+                                key={cnt}
+                                outline={!active}
+                                onClick={() => {
+                                  updatePrefs({ subMode: cnt });
+                                  restartArena();
+                                }}
+                                className="cursor-pointer tabular-nums"
+                                colors={active ? ACTIVE_CHIP_COLORS : undefined}
+                              >
+                                {cnt} kata
+                              </Chip>
+                            );
+                          })}
+                          {!WORD_OPTIONS.includes(Number(prefs.subMode)) && (
                             <Chip
-                              key={cnt}
-                              outline={!active}
-                              onClick={() => {
-                                updatePrefs({ subMode: cnt });
-                                restartArena();
-                              }}
+                              onClick={() => setCustomPopupOpen(true)}
                               className="cursor-pointer tabular-nums"
-                              colors={active ? ACTIVE_CHIP_COLORS : undefined}
+                              colors={ACTIVE_CHIP_COLORS}
                             >
-                              {cnt} kata
+                              {prefs.subMode} kata
                             </Chip>
-                          );
-                        })}
+                          )}
+                        </>
+                      )}
 
                       {prefs.mode === 'code' &&
                         CODE_OPTIONS.map((lang) => {
@@ -775,28 +787,27 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Custom Mode Time & Text Bar */}
-                  {prefs.mode === 'custom' && (
+                  {/* Universal Timer Bar: Lengkap di Kata, Bacaan, Kode & Ekstra */}
+                  {prefs.mode !== 'time' && prefs.mode !== 'zen' && (
                     <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                      <Chip
-                        onClick={() => {
-                          setCustomPopupFocus('custom');
-                          setCustomPopupOpen(true);
-                        }}
-                        className="cursor-pointer"
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <FileEdit className="w-3.5 h-3.5 text-primary" />
-                          <span>Edit Teks & Waktu</span>
-                        </span>
-                      </Chip>
+                      {prefs.mode === 'custom' && (
+                        <Chip
+                          onClick={() => setCustomPopupOpen(true)}
+                          className="cursor-pointer"
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <FileEdit className="w-3.5 h-3.5 text-primary" />
+                            <span>Edit Teks</span>
+                          </span>
+                        </Chip>
+                      )}
 
                       {TIME_OPTIONS.map((sec) => {
                         const active =
                           prefs.timerDirection === 'countdown' && prefs.customTimeSec === sec;
                         return (
                           <Chip
-                            key={`c-${sec}`}
+                            key={`u-${sec}`}
                             outline={!active}
                             onClick={() => {
                               updatePrefs({ timerDirection: 'countdown', customTimeSec: sec });
@@ -809,32 +820,6 @@ export default function App() {
                           </Chip>
                         );
                       })}
-
-                      {(() => {
-                        const isCustomDur =
-                          prefs.timerDirection === 'countdown' &&
-                          !TIME_OPTIONS.includes(prefs.customTimeSec);
-                        return (
-                          <Chip
-                            outline={!isCustomDur}
-                            onClick={() => {
-                              setCustomPopupFocus('custom');
-                              setCustomPopupOpen(true);
-                            }}
-                            className="cursor-pointer tabular-nums"
-                            colors={isCustomDur ? ACTIVE_CHIP_COLORS : undefined}
-                          >
-                            <span className="inline-flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              <span>
-                                {isCustomDur
-                                  ? formatDurationCompact(prefs.customTimeSec)
-                                  : 'Atur Waktu'}
-                              </span>
-                            </span>
-                          </Chip>
-                        );
-                      })()}
 
                       <Chip
                         outline={prefs.timerDirection !== 'countup'}
@@ -859,6 +844,29 @@ export default function App() {
                       >
                         Bebas
                       </Chip>
+
+                      {(() => {
+                        const isCustomDur =
+                          prefs.timerDirection === 'countdown' &&
+                          !TIME_OPTIONS.includes(prefs.customTimeSec);
+                        return (
+                          <Chip
+                            outline={!isCustomDur}
+                            onClick={() => setCustomPopupOpen(true)}
+                            className="cursor-pointer tabular-nums"
+                            colors={isCustomDur ? ACTIVE_CHIP_COLORS : undefined}
+                          >
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              <span>
+                                {isCustomDur
+                                  ? `${formatDurationCompact(prefs.customTimeSec)} · Kustom`
+                                  : 'Kustom'}
+                              </span>
+                            </span>
+                          </Chip>
+                        );
+                      })()}
                     </div>
                   )}
                 </div>
@@ -888,8 +896,14 @@ export default function App() {
                     onComplete={handleSessionComplete}
                     onRequestRestart={restartArena}
                     onRequestNewText={nextRandomPassage}
-                    onNeedMoreWords={() =>
-                      generateWordsForSession({
+                    onNeedMoreWords={() => {
+                      let nextTopicText = activeTopic?.text;
+                      if (prefs.mode === 'topics' && topicsList.length > 1) {
+                        const candidates = topicsList.filter((t) => t.id !== activeTopic?.id);
+                        const next = candidates[Math.floor(Math.random() * candidates.length)];
+                        if (next) nextTopicText = next.text;
+                      }
+                      return generateWordsForSession({
                         mode: prefs.mode,
                         subMode: prefs.subMode,
                         lang: prefs.lang,
@@ -898,9 +912,9 @@ export default function App() {
                         lessonId: prefs.lessonId,
                         customText: prefs.customText,
                         keyStats,
-                        topicText: activeTopic?.text
-                      }).words
-                    }
+                        topicText: nextTopicText
+                      }).words;
+                    }}
                   />
                 )}
 
@@ -1060,26 +1074,26 @@ export default function App() {
 
       <CustomSetupPopup
         opened={customPopupOpen}
-        focusMode={customPopupFocus}
+        activeMode={prefs.mode}
+        subMode={prefs.subMode}
         timerDirection={prefs.timerDirection}
         customTimeSec={
-          customPopupFocus === 'time' ? Number(prefs.subMode) || prefs.customTimeSec : prefs.customTimeSec
+          prefs.mode === 'time' ? Number(prefs.subMode) || prefs.customTimeSec : prefs.customTimeSec
         }
         targetWpm={prefs.targetWpm}
         customText={prefs.customText}
         onClose={() => setCustomPopupOpen(false)}
-        onApply={({ timerDirection, customTimeSec, targetWpm, customText, switchToMode }) => {
+        onApply={({ timerDirection, customTimeSec, targetWpm, customText, customWordsCount }) => {
           const patch: Partial<UserPrefs> = {
             timerDirection,
             customTimeSec,
             targetWpm,
             customText
           };
-          if (switchToMode === 'time') {
-            patch.mode = 'time';
+          if (prefs.mode === 'time') {
             patch.subMode = customTimeSec;
-          } else if (switchToMode === 'custom') {
-            patch.mode = 'custom';
+          } else if (prefs.mode === 'words' && customWordsCount) {
+            patch.subMode = customWordsCount;
           }
           updatePrefs(patch);
           setCustomPopupOpen(false);
